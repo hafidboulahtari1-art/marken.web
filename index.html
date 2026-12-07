@@ -1,1009 +1,877 @@
 <!DOCTYPE html>
-<html lang="de" dir="ltr">
+<html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0d0d0f" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Marken Inventur</title>
+
+  <!-- PWA Settings -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0d0d0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Marken" />
+  <link rel="apple-touch-icon" href="./marken_logo.png" />
+
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
   <style>
     :root {
-      --bg-app: #0d0d0f;
-      --bg-cell: #121215;
-      --bg-name: #1f1f24;
-      --border: #9aa0a6;
-      --gold: #ffd94a;
-      --zero: #ffffff;
-      --pos: #4dff88;
-      --green-btn: #268c3d;
-      --red-btn: #bf2626;
-      --blue-btn: #336bb3;
+      --bg: #0d0d0f;
+      --panel: #16181d;
+      --row-alt: #1b1e24;
+      --border: #2c313a;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #16a34a;
+      --green-hover: #15803d;
+      --red: #dc2626;
+      --red-hover: #b91c1c;
+      --amber: #d97706;
+      --amber-hover: #b45309;
+      --whatsapp: #22c55e;
+      --whatsapp-hover: #16a34a;
     }
 
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      background: var(--bg-app);
-      color: var(--zero);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      min-height: 100%;
+      padding: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      display: flex;
+      justify-content: center;
     }
 
-    .app-shell {
+    .app-wrap {
+      width: 100%;
       max-width: 960px;
-      margin: 0 auto;
-      padding: 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      min-height: 100dvh;
+    }
+
+    .capture-area {
+      background: var(--bg);
+      padding: 8px;
+      border-radius: 6px;
     }
 
     .logo-box {
       width: 100%;
-      background: linear-gradient(180deg, #1a3f6e 0%, #165e3a 100%);
+      background: #14365d;
       border: 1.5px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
       min-height: 110px;
-      max-height: 185px;
+      max-height: 190px;
+      padding: 4px 8px;
     }
 
     .logo-box img {
       width: 100%;
-      height: 100%;
-      max-height: 185px;
-      object-fit: cover;
+      height: auto;
+      max-height: 180px;
+      object-fit: contain;
       display: block;
-    }
-
-    .logo-fallback {
-      padding: 14px 10px;
-      text-align: center;
-    }
-
-    .logo-fallback .brand {
-      font-size: 28px;
-      font-weight: 900;
-      letter-spacing: 3px;
-      color: #ffffff;
-    }
-
-    .logo-fallback .sub {
-      font-size: 12px;
-      font-weight: 700;
-      color: #c8f7dc;
-      margin-top: 2px;
     }
 
     .meta-bar {
-      background: #1c1c21;
-      border: 1.5px solid #737880;
-      padding: 4px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      min-height: 42px;
+      gap: 10px;
+      background: #12151b;
+      border: 1px solid var(--border);
+      border-top: none;
+      padding: 7px 10px;
+      flex-wrap: wrap;
     }
 
-    .btn-name {
-      background: var(--blue-btn);
-      color: #ffffff;
-      border: 1px solid rgba(255,255,255,0.25);
-      border-radius: 4px;
-      padding: 6px 10px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      max-width: 52%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .lbl-datetime {
-      color: #ffe98c;
-      font-size: 15px;
-      font-weight: 800;
-      text-align: right;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .table-wrap {
+    .name-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
       flex: 1;
-      overflow-y: auto;
+      min-width: 210px;
     }
 
-    .inv-table {
+    .name-label {
+      font-size: 13px;
+      font-weight: bold;
+      color: #60a5fa;
+      white-space: nowrap;
+    }
+
+    .name-input {
+      flex: 1;
+      min-width: 140px;
+      max-width: 260px;
+      background: #0b0d10;
+      color: #ffffff;
+      border: 1px solid #39414e;
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-size: 13px;
+      font-weight: bold;
+      user-select: text;
+      outline: none;
+    }
+
+    .name-input:focus {
+      border-color: var(--accent);
+    }
+
+    .date-box {
+      font-size: 12px;
+      font-weight: bold;
+      color: #e5e7eb;
+      background: #1b2028;
+      border: 1px solid #323946;
+      padding: 5px 9px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    table {
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
-    }
-
-    .inv-table th,
-    .inv-table td {
+      background: var(--panel);
       border: 1.5px solid var(--border);
-      padding: 0;
-      vertical-align: middle;
     }
 
-    .inv-table th {
-      height: 46px;
-      font-size: 13.5px;
-      font-weight: 800;
-      color: #ffffff;
+    th, td {
+      border: 1px solid var(--border);
       text-align: center;
-      padding: 2px;
-      word-break: break-word;
+      vertical-align: middle;
+      padding: 0;
     }
 
-    .th-size { background: #573319; width: 17%; }
-    .th-credo { background: #245c33; width: 20.75%; }
-    .th-tcs4 { background: #243d66; width: 20.75%; }
-    .th-tcs20m { background: #424247; width: 20.75%; }
-    .th-tcs22 { background: #8c3838; width: 20.75%; }
+    thead th {
+      height: 34px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #fff;
+      letter-spacing: 0.2px;
+    }
+
+    .col-size { width: 15%; }
+    .col-cat  { width: 21.25%; }
+
+    .th-size  { background: #9a3412; }
+    .th-credo { background: #15803d; }
+    .th-s4    { background: #1d4ed8; }
+    .th-20m   { background: #374151; }
+    .th-s22   { background: #b91c1c; }
+
+    tbody tr:nth-child(odd)  { background: var(--panel); }
+    tbody tr:nth-child(even) { background: var(--row-alt); }
 
     .size-cell {
-      background: var(--bg-name);
-      text-align: center;
-      padding: 4px 2px !important;
-      height: 78px;
+      height: 76px;
+      font-weight: bold;
+      font-size: 14px;
+      line-height: 1.25;
+      color: #f59e0b;
+      background: #14171d;
     }
 
-    .size-top {
+    .size-sub {
       display: block;
-      color: var(--gold);
-      font-size: 19px;
-      font-weight: 900;
-      line-height: 1.15;
-    }
-
-    .size-bot {
-      display: block;
-      color: var(--gold);
-      font-size: 16px;
-      font-weight: 800;
-      line-height: 1.15;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
     }
 
     .data-cell {
-      background: var(--bg-cell);
-      height: 78px;
+      height: 76px;
+      padding: 4px 5px;
     }
 
-    .cell-inner {
+    .cell-stack {
       height: 100%;
-      padding: 4px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 4px;
     }
 
-    .total-btn {
-      width: 100%;
-      flex: 1;
-      background: transparent;
-      border: none;
-      font-size: 22px;
-      font-weight: 900;
-      cursor: pointer;
-      padding: 0;
+    .total-display {
+      height: 31px;
+      line-height: 31px;
+      font-size: 17px;
+      font-weight: bold;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 3px;
+    }
+
+    .action-row {
       display: flex;
       align-items: center;
-      justify-content: center;
+      gap: 4px;
+      height: 31px;
     }
 
-    .total-btn.is-zero { color: var(--zero); }
-    .total-btn.is-pos { color: var(--pos); }
-
-    .input-row {
-      display: flex;
-      gap: 3px;
-      height: 30px;
-    }
-
-    .num-input {
+    .pending-box {
       flex: 1;
-      min-width: 0;
-      width: 100%;
-      background: #2e2e33;
-      color: #ffffff;
-      border: 1px solid #666b73;
+      height: 31px;
+      line-height: 31px;
+      background: #252932;
+      border: 1px solid #3b4252;
       border-radius: 3px;
-      font-size: 14px;
-      font-weight: 700;
-      text-align: center;
-      user-select: text;
-    }
-
-    .num-input::placeholder {
-      color: #b8bcc2;
-    }
-
-    .add-btn {
-      width: 32px;
-      flex-shrink: 0;
-      background: var(--green-btn);
-      color: #ffffff;
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 3px;
-      font-size: 19px;
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-    }
-
-    .add-btn:active,
-    .btn-name:active,
-    .btn-report:active,
-    .btn-reset:active {
-      filter: brightness(1.15);
-    }
-
-    .bottom-bar {
-      display: flex;
-      gap: 6px;
-      height: 52px;
-    }
-
-    .btn-report {
-      flex: 45;
-      background: #248547;
-      color: #ffffff;
-      border: none;
-      border-radius: 4px;
-      font-size: 16px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .btn-reset {
-      flex: 55;
-      background: var(--red-btn);
-      color: #ffffff;
-      border: none;
-      border-radius: 4px;
-      font-size: 16px;
-      font-weight: 900;
-      cursor: pointer;
-      position: relative;
+      font-size: 12px;
+      font-weight: bold;
+      color: #e5e7eb;
       overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0 4px;
     }
 
-    .btn-reset.holding {
-      box-shadow: inset 0 0 0 2px #ffd94a;
+    .pending-box.has-add {
+      background: #132a1c;
+      border-color: #22c55e;
+      color: #86efac;
     }
 
-    /* Modals */
-    .modal-backdrop {
+    .pending-box.has-sub {
+      background: #2d1418;
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .step-btn {
+      width: 31px;
+      height: 31px;
+      border: none;
+      border-radius: 3px;
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-plus {
+      background: var(--green);
+    }
+    .btn-plus:hover {
+      background: var(--green-hover);
+    }
+
+    .btn-minus {
+      background: var(--red);
+    }
+    .btn-minus:hover {
+      background: var(--red-hover);
+    }
+
+    .step-btn:active {
+      transform: scale(0.95);
+    }
+
+    .controls-bar {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .main-btn {
+      height: 42px;
+      border: none;
+      border-radius: 5px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-apply    { background: var(--accent); }
+    .btn-apply:hover { background: var(--accent-hover); }
+
+    .btn-report   { background: var(--amber); }
+    .btn-report:hover { background: var(--amber-hover); }
+
+    .btn-whatsapp { background: var(--whatsapp); color: #081b10; }
+    .btn-whatsapp:hover { background: var(--whatsapp-hover); color: #fff; }
+
+    .btn-reset    { background: #374151; }
+    .btn-reset:hover { background: #4b5563; }
+
+    .main-btn:active {
+      transform: scale(0.98);
+    }
+
+    .status-line {
+      margin-top: 8px;
+      min-height: 20px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .report-modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.75);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 12px;
-      z-index: 1000;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      background: #18181c;
-      border: 1.5px solid #7d8590;
-      border-radius: 6px;
-      width: 100%;
-      max-width: 440px;
       padding: 14px;
+      z-index: 999;
+    }
+
+    .report-modal-backdrop.open {
       display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 92dvh;
-      overflow-y: auto;
     }
 
-    .modal-card.report-modal {
-      max-width: 640px;
-      background: #0d0d0f;
-    }
-
-    .modal-title {
-      font-size: 18px;
-      font-weight: 800;
-      color: #66e5ff;
-      text-align: center;
-    }
-
-    .modal-input {
+    .report-modal {
       width: 100%;
-      height: 46px;
-      background: #28282e;
-      color: #ffffff;
-      border: 1px solid #8a929e;
+      max-width: 680px;
+      background: #14171d;
+      border: 1.5px solid #333b48;
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+    }
+
+    .report-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .report-modal-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #fbbf24;
+    }
+
+    .close-modal-btn {
+      background: #272c36;
+      color: #fff;
+      border: 1px solid #3c4454;
       border-radius: 4px;
-      font-size: 18px;
-      font-weight: 700;
-      text-align: center;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .report-textarea {
+      width: 100%;
+      height: 300px;
+      background: #0b0d11;
+      color: #f3f4f6;
+      border: 1px solid #2f3746;
+      border-radius: 5px;
+      padding: 10px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      resize: vertical;
       user-select: text;
     }
 
-    .modal-btn {
-      flex: 1;
-      height: 44px;
+    .report-modal-actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .modal-action-btn {
+      padding: 8px 14px;
       border: none;
-      border-radius: 4px;
-      color: #ffffff;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .modal-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .modal-col {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    /* Report Snapshot Card */
-    .report-snapshot {
-      background: #0d0d0f;
-      border: 1px solid #444;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .rep-name {
-      color: #66e5ff;
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .rep-date {
-      color: #ffe666;
-      font-size: 18px;
-      font-weight: 900;
-    }
-
-    .rep-table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-    }
-
-    .rep-table th,
-    .rep-table td {
-      border: 1.5px solid var(--border);
-      text-align: center;
-      padding: 4px 2px;
-      font-weight: 800;
-      word-break: break-word;
-    }
-
-    .rep-table th {
-      font-size: 12px;
-      color: #ffffff;
-      height: 36px;
-    }
-
-    .rep-table td.rep-size {
-      background: #1f1f24;
-      color: var(--gold);
-      font-size: 12px;
-      width: 24%;
-    }
-
-    .rep-table td.rep-val {
-      background: #121215;
-      font-size: 16px;
-      height: 34px;
-    }
-
-    .rep-status {
-      min-height: 22px;
-      text-align: center;
+      border-radius: 5px;
+      font-weight: bold;
       font-size: 13px;
-      font-weight: 800;
-      color: var(--pos);
+      cursor: pointer;
+      color: #fff;
     }
 
-    @media (min-width: 700px) {
-      .size-cell, .data-cell { height: 86px; }
-      .size-top { font-size: 22px; }
-      .size-bot { font-size: 18px; }
-      .total-btn { font-size: 25px; }
-      .add-btn { width: 42px; }
+    @media (max-width: 640px) {
+      body { padding: 6px; }
+      .capture-area { padding: 4px; }
+      .logo-box { min-height: 85px; max-height: 140px; }
+      .logo-box img { max-height: 130px; }
+      thead th { font-size: 11px; height: 30px; }
+      .size-cell, .data-cell { height: 70px; }
+      .size-cell { font-size: 12px; }
+      .size-sub { font-size: 10px; }
+      .total-display { font-size: 15px; height: 28px; line-height: 28px; }
+      .action-row { height: 28px; gap: 3px; }
+      .pending-box { height: 28px; line-height: 28px; font-size: 11px; }
+      .step-btn { width: 26px; height: 28px; font-size: 15px; }
+      .controls-bar { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <div class="logo-box" id="logoBox">
-      <div class="logo-fallback" id="logoFallback">
-        <div class="brand">MARKEN</div>
-        <div class="sub">UPS Healthcare Precision Logistics</div>
+  <div class="app-wrap">
+    <div id="captureArea" class="capture-area">
+      <div class="logo-box">
+        <img id="brandLogo" src="./marken_logo.png" alt="Marken Logo" />
       </div>
-    </div>
 
-    <div class="meta-bar">
-      <button type="button" class="btn-name" id="btnEditName">Name: </button>
-      <div class="lbl-datetime" id="lblDatetime"></div>
-    </div>
+      <div class="meta-bar">
+        <div class="name-group">
+          <label for="userNameInput" class="name-label">Name:</label>
+          <input
+            type="text"
+            id="userNameInput"
+            class="name-input"
+            placeholder="Name eingeben..."
+            autocomplete="off"
+          />
+        </div>
+        <div id="liveDateTime" class="date-box">--.--.---- | --:--</div>
+      </div>
 
-    <div class="table-wrap">
-      <table class="inv-table">
+      <table>
         <thead>
           <tr>
-            <th class="th-size">Size</th>
-            <th class="th-credo">Credo Boxen</th>
-            <th class="th-tcs4">T'cs-S4</th>
-            <th class="th-tcs20m">T'cs-20M</th>
-            <th class="th-tcs22">T'cs-S22</th>
+            <th class="col-size th-size">Size</th>
+            <th class="col-cat th-credo">Credo Boxen</th>
+            <th class="col-cat th-s4">T'cs-S4</th>
+            <th class="col-cat th-20m">T'cs-20M</th>
+            <th class="col-cat th-s22">T'cs-S22</th>
           </tr>
         </thead>
-        <tbody id="tableBody"></tbody>
+        <tbody id="inventoryBody"></tbody>
       </table>
     </div>
 
-    <div class="bottom-bar">
-      <button type="button" class="btn-report" id="btnReport">REPORT</button>
-      <button type="button" class="btn-reset" id="btnResetAll">RESET ALL</button>
+    <div class="controls-bar">
+      <button type="button" id="applyBtn" class="main-btn btn-apply">APPLY</button>
+      <button type="button" id="reportBtn" class="main-btn btn-report">REPORT</button>
+      <button type="button" id="whatsappBtn" class="main-btn btn-whatsapp">WhatsApp</button>
+      <button type="button" id="resetBtn" class="main-btn btn-reset">RESET</button>
+    </div>
+
+    <div class="status-line">
+      <span id="statusText">Bereit</span>
+      <span id="pendingSummary">Ausstehend: 0</span>
     </div>
   </div>
 
-  <!-- Name Popup -->
-  <div class="modal-backdrop" id="nameModal">
-    <div class="modal-card">
-      <div class="modal-title">Name:</div>
-      <input type="text" class="modal-input" id="nameInput" placeholder="Enter or change name..." />
-      <div class="modal-row">
-        <button type="button" class="modal-btn" style="background:#616161" id="btnNameCancel">Cancel</button>
-        <button type="button" class="modal-btn" style="background:#269940" id="btnNameSave">Save</button>
+  <div id="reportModalBackdrop" class="report-modal-backdrop">
+    <div class="report-modal">
+      <div class="report-modal-header">
+        <div class="report-modal-title">Inventur Bericht</div>
+        <button type="button" id="closeModalBtn" class="close-modal-btn">X</button>
       </div>
-    </div>
-  </div>
-
-  <!-- Cell Correction Menu -->
-  <div class="modal-backdrop" id="cellMenuModal">
-    <div class="modal-card">
-      <div class="modal-title" id="cellMenuTitle"></div>
-      <div class="modal-col">
-        <button type="button" class="modal-btn" id="btnCellUndo">Undo Last (&lt;-)</button>
-        <button type="button" class="modal-btn" style="background:#3373bf" id="btnCellEdit">Edit Total (Set Value)</button>
-        <button type="button" class="modal-btn" style="background:#b33333" id="btnCellZero">Set to 0</button>
-        <button type="button" class="modal-btn" style="background:#595959" id="btnCellCancel">Cancel</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Edit Total Popup -->
-  <div class="modal-backdrop" id="editTotalModal">
-    <div class="modal-card">
-      <div class="modal-title" id="editTotalTitle">Edit Total</div>
-      <input type="number" min="0" step="1" class="modal-input" id="editTotalInput" />
-      <div class="modal-row">
-        <button type="button" class="modal-btn" style="background:#666666" id="btnEditTotalCancel">Cancel</button>
-        <button type="button" class="modal-btn" style="background:#269940" id="btnEditTotalSave">Save</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Reset Confirm Popup -->
-  <div class="modal-backdrop" id="resetModal">
-    <div class="modal-card">
-      <div class="modal-title" style="color:#ffcb47">Reset all values to 0?</div>
-      <div class="modal-row">
-        <button type="button" class="modal-btn" style="background:#595959" id="btnResetCancel">Cancel</button>
-        <button type="button" class="modal-btn" style="background:#bf2626" id="btnResetConfirm">Reset</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Report Popup -->
-  <div class="modal-backdrop" id="reportModal">
-    <div class="modal-card report-modal">
-      <div class="modal-title">Manager Report</div>
-      <div class="report-snapshot" id="reportSnapshot">
-        <div class="rep-name" id="repName"></div>
-        <div class="rep-date" id="repDate"></div>
-        <table class="rep-table">
-          <thead>
-            <tr>
-              <th style="background:#573319;width:24%">Size</th>
-              <th style="background:#245c33;width:19%">Credo Boxen</th>
-              <th style="background:#243d66;width:19%">T'cs-S4</th>
-              <th style="background:#424247;width:19%">T'cs-20M</th>
-              <th style="background:#8c3838;width:19%">T'cs-S22</th>
-            </tr>
-          </thead>
-          <tbody id="reportTableBody"></tbody>
-        </table>
-      </div>
-      <div class="rep-status" id="reportStatus"></div>
-      <div class="modal-row">
-        <button type="button" class="modal-btn" style="background:#3373bf" id="btnSaveTable">Save Table</button>
-        <button type="button" class="modal-btn" style="background:#1f9447" id="btnOpenWhatsapp">WhatsApp</button>
-        <button type="button" class="modal-btn" style="background:#616161" id="btnReportClose">Close</button>
+      <textarea id="reportTextarea" class="report-textarea" readonly></textarea>
+      <div class="report-modal-actions">
+        <button type="button" id="copyReportBtn" class="modal-action-btn" style="background:#2563eb;">Bericht kopieren</button>
+        <button type="button" id="downloadImgBtn" class="modal-action-btn" style="background:#d97706;">Bild speichern</button>
+        <button type="button" id="closeModalBtn2" class="modal-action-btn" style="background:#374151;">Schließen</button>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "marken_inventur_state_v1";
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
 
-    const ROW_NAMES = [
-      "04 Lieter",
-      "12 Lieter",
-      "16 Lieter",
-      "28 Lieter",
-      "56 Lieter",
-      "96 Lieter",
-      "Half Pallet",
-      "Full Pallet"
+    const SIZES = ["04", "12", "16", "28", "56", "96"];
+    const CATEGORIES = [
+      { key: "credo", label: "Credo Boxen" },
+      { key: "s4",    label: "T'cs-S4" },
+      { key: "20m",   label: "T'cs-20M" },
+      { key: "s22",   label: "T'cs-S22" }
     ];
 
-    const ROW_LINES = {
-      "04 Lieter": ["04", "Lieter"],
-      "12 Lieter": ["12", "Lieter"],
-      "16 Lieter": ["16", "Lieter"],
-      "28 Lieter": ["28", "Lieter"],
-      "56 Lieter": ["56", "Lieter"],
-      "96 Lieter": ["96", "Lieter"],
-      "Half Pallet": ["Half", "Pallet"],
-      "Full Pallet": ["Full", "Pallet"]
-    };
+    const STORAGE_KEY = "marken_inventur_state_v1";
+    const NAME_STORAGE_KEY = "marken_inventur_name_v1";
 
-    const COL_KEYS = ["credo", "tcs4", "tcs20m", "tcs22"];
-    const GERMAN_WEEKDAYS = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
-
-    function nowDeStr(d = new Date()) {
-      const dayName = GERMAN_WEEKDAYS[d.getDay()] || "";
-      const dd = String(d.getDate()).padStart(2, "0");
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const yyyy = d.getFullYear();
-      const hh = String(d.getHours()).padStart(2, "0");
-      const min = String(d.getMinutes()).padStart(2, "0");
-      return `${dayName}, ${dd}.${mm}.${yyyy} | ${hh}:${min}`;
+    function createEmptyGrid() {
+      const grid = {};
+      SIZES.forEach(size => {
+        grid[size] = {};
+        CATEGORIES.forEach(cat => {
+          grid[size][cat.key] = 0;
+        });
+      });
+      return grid;
     }
 
-    function createEmptyState() {
-      const totals = {};
-      const history = {};
-      for (const r of ROW_NAMES) {
-        totals[r] = {};
-        history[r] = {};
-        for (const c of COL_KEYS) {
-          totals[r][c] = 0;
-          history[r][c] = [];
-        }
-      }
-      return {
-        totals,
-        history,
-        name_value: "",
-        last_timestamp: nowDeStr()
-      };
-    }
+    let totals = createEmptyGrid();
+    let pending = createEmptyGrid();
+    let lastReportText = "";
 
-    function loadState() {
-      const base = createEmptyState();
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return base;
-        const parsed = JSON.parse(raw);
-        if (typeof parsed.name_value === "string") {
-          base.name_value = parsed.name_value;
-        }
-        base.last_timestamp = nowDeStr();
-        for (const r of ROW_NAMES) {
-          for (const c of COL_KEYS) {
-            const v = parsed?.totals?.[r]?.[c];
-            if (typeof v === "number" && Number.isInteger(v) && v >= 0) {
-              base.totals[r][c] = v;
-            }
-            const h = parsed?.history?.[r]?.[c];
-            if (Array.isArray(h)) {
-              base.history[r][c] = h.filter(x => typeof x === "number" && Number.isInteger(x));
-            }
-          }
-        }
-      } catch (_) {}
-      return base;
-    }
+    const inventoryBody = document.getElementById("inventoryBody");
+    const statusText = document.getElementById("statusText");
+    const pendingSummary = document.getElementById("pendingSummary");
+    const userNameInput = document.getElementById("userNameInput");
+    const liveDateTime = document.getElementById("liveDateTime");
+    const reportModalBackdrop = document.getElementById("reportModalBackdrop");
+    const reportTextarea = document.getElementById("reportTextarea");
 
-    let state = loadState();
-    let activeCell = null;
+    function updateDateTime() {
+      const now = new Date();
+      const days = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+      const dayName = days[now.getDay()];
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const min = String(now.getMinutes()).padStart(2, "0");
+      liveDateTime.textContent = `${dayName}, ${dd}.${mm}.${yyyy} | ${hh}:${min}`;
+    }
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          totals: state.totals,
-          history: state.history,
-          name_value: state.name_value,
-          last_timestamp: state.last_timestamp
-        }));
-      } catch (_) {}
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ totals, pending }));
+      } catch (e) {}
     }
 
-    function touchTimestampAndRefresh() {
-      state.last_timestamp = nowDeStr();
-      refreshMetaBar();
-      saveState();
+    function loadState() {
+      try {
+        const savedName = localStorage.getItem(NAME_STORAGE_KEY);
+        if (savedName !== null) {
+          userNameInput.value = savedName;
+        }
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        SIZES.forEach(size => {
+          CATEGORIES.forEach(cat => {
+            const tVal = Number(parsed?.totals?.[size]?.[cat.key]);
+            const pVal = Number(parsed?.pending?.[size]?.[cat.key]);
+            totals[size][cat.key] = Number.isFinite(tVal) && tVal >= 0 ? Math.floor(tVal) : 0;
+            pending[size][cat.key] = Number.isFinite(pVal) ? Math.trunc(pVal) : 0;
+          });
+        });
+      } catch (e) {}
     }
 
-    function refreshMetaBar() {
-      const clean = (state.name_value || "").trim();
-      document.getElementById("btnEditName").textContent = clean ? `Name: ${clean}` : "Name: ";
-      document.getElementById("lblDatetime").textContent = state.last_timestamp;
-    }
-
-    function updateTotalButtonUI(rowName, colKey) {
-      const val = state.totals[rowName][colKey];
-      const btn = document.getElementById(`tot_${rowName}_${colKey}`);
-      if (!btn) return;
-      btn.textContent = String(val);
-      btn.classList.toggle("is-pos", val >= 1);
-      btn.classList.toggle("is-zero", val < 1);
-    }
-
-    function attachLongPress(el, onLongPress, durationMs = 700) {
-      let timer = null;
-      let fired = false;
-
-      const start = (e) => {
-        if (e.type === "mousedown" && e.button !== 0) return;
-        fired = false;
-        el.classList.add("holding");
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          fired = true;
-          el.classList.remove("holding");
-          onLongPress();
-        }, durationMs);
-      };
-
-      const cancel = () => {
-        clearTimeout(timer);
-        el.classList.remove("holding");
-      };
-
-      el.addEventListener("touchstart", start, { passive: true });
-      el.addEventListener("touchend", cancel);
-      el.addEventListener("touchcancel", cancel);
-      el.addEventListener("mousedown", start);
-      el.addEventListener("mouseup", cancel);
-      el.addEventListener("mouseleave", cancel);
-      el.addEventListener("contextmenu", (e) => {
-        e.preventDefault();
-        cancel();
-        onLongPress();
-      });
-
-      return () => fired;
-    }
+    userNameInput.addEventListener("input", () => {
+      try {
+        localStorage.setItem(NAME_STORAGE_KEY, userNameInput.value);
+      } catch (e) {}
+    });
 
     function buildTable() {
-      const tbody = document.getElementById("tableBody");
-      tbody.innerHTML = "";
-
-      for (const rName of ROW_NAMES) {
+      inventoryBody.innerHTML = "";
+      SIZES.forEach(size => {
         const tr = document.createElement("tr");
 
-        const tdSize = document.createElement("td");
-        tdSize.className = "size-cell";
-        const [topTxt, botTxt] = ROW_LINES[rName] || [rName, ""];
-        tdSize.innerHTML = `<span class="size-top">${topTxt}</span><span class="size-bot">${botTxt}</span>`;
-        tr.appendChild(tdSize);
+        const sizeTd = document.createElement("td");
+        sizeTd.className = "size-cell";
+        sizeTd.innerHTML = `${size}<span class="size-sub">Lieter</span>`;
+        tr.appendChild(sizeTd);
 
-        for (const cKey of COL_KEYS) {
+        CATEGORIES.forEach(cat => {
           const td = document.createElement("td");
           td.className = "data-cell";
 
-          const inner = document.createElement("div");
-          inner.className = "cell-inner";
+          const stack = document.createElement("div");
+          stack.className = "cell-stack";
 
-          const val = state.totals[rName][cKey];
-          const sumBtn = document.createElement("button");
-          sumBtn.type = "button";
-          sumBtn.id = `tot_${rName}_${cKey}`;
-          sumBtn.className = `total-btn ${val >= 1 ? "is-pos" : "is-zero"}`;
-          sumBtn.textContent = String(val);
-          attachLongPress(sumBtn, () => openCellCorrectionMenu(rName, cKey), 700);
+          const totalDiv = document.createElement("div");
+          totalDiv.className = "total-display";
+          totalDiv.id = `total-${size}-${cat.key}`;
+          totalDiv.textContent = "0";
 
-          const inputRow = document.createElement("div");
-          inputRow.className = "input-row";
+          const actionRow = document.createElement("div");
+          actionRow.className = "action-row";
 
-          const inp = document.createElement("input");
-          inp.type = "number";
-          inp.inputMode = "numeric";
-          inp.step = "1";
-          inp.id = `inp_${rName}_${cKey}`;
-          inp.className = "num-input";
-          inp.placeholder = "+0";
-          inp.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              addValue(rName, cKey);
-            }
-          });
+          const minusBtn = document.createElement("button");
+          minusBtn.type = "button";
+          minusBtn.className = "step-btn btn-minus";
+          minusBtn.textContent = "-";
+          minusBtn.addEventListener("click", () => changePending(size, cat.key, -1));
 
-          const addBtn = document.createElement("button");
-          addBtn.type = "button";
-          addBtn.className = "add-btn";
-          addBtn.textContent = "+";
-          addBtn.addEventListener("click", () => addValue(rName, cKey));
+          const pendingBox = document.createElement("div");
+          pendingBox.className = "pending-box";
+          pendingBox.id = `pending-${size}-${cat.key}`;
+          pendingBox.textContent = "+0";
 
-          inputRow.appendChild(inp);
-          inputRow.appendChild(addBtn);
+          const plusBtn = document.createElement("button");
+          plusBtn.type = "button";
+          plusBtn.className = "step-btn btn-plus";
+          plusBtn.textContent = "+";
+          plusBtn.addEventListener("click", () => changePending(size, cat.key, +1));
 
-          inner.appendChild(sumBtn);
-          inner.appendChild(inputRow);
-          td.appendChild(inner);
+          actionRow.appendChild(minusBtn);
+          actionRow.appendChild(pendingBox);
+          actionRow.appendChild(plusBtn);
+
+          stack.appendChild(totalDiv);
+          stack.appendChild(actionRow);
+          td.appendChild(stack);
           tr.appendChild(td);
-        }
+        });
 
-        tbody.appendChild(tr);
-      }
+        inventoryBody.appendChild(tr);
+      });
     }
 
-    function addValue(rowName, colKey) {
-      const inp = document.getElementById(`inp_${rowName}_${colKey}`);
-      if (!inp) return;
-      const raw = inp.value.trim();
-      if (!raw) return;
-      const added = parseInt(raw, 10);
-      if (Number.isNaN(added)) {
-        inp.value = "";
+    function formatPending(val) {
+      if (val > 0) return `+${val}`;
+      if (val < 0) return `${val}`;
+      return "+0";
+    }
+
+    function changePending(size, catKey, delta) {
+      const currentTotal = totals[size][catKey];
+      const currentPending = pending[size][catKey];
+      const nextPending = currentPending + delta;
+
+      if (currentTotal + nextPending < 0) {
+        statusText.textContent = `Kann unter 0 nicht fallen (${size}L - ${catKey.toUpperCase()})`;
         return;
       }
-      state.totals[rowName][colKey] += added;
-      state.history[rowName][colKey].push(added);
-      updateTotalButtonUI(rowName, colKey);
-      inp.value = "";
-      touchTimestampAndRefresh();
+
+      pending[size][catKey] = nextPending;
+      renderAll();
+      saveState();
+      statusText.textContent = `Geändert: ${size}L (${formatPending(nextPending)}) -> APPLY drücken`;
     }
 
-    function openModal(id) {
-      document.getElementById(id).classList.add("open");
-    }
+    function applyPending() {
+      let appliedCount = 0;
+      SIZES.forEach(size => {
+        CATEGORIES.forEach(cat => {
+          const p = pending[size][cat.key];
+          if (p !== 0) {
+            totals[size][cat.key] = Math.max(0, totals[size][cat.key] + p);
+            pending[size][cat.key] = 0;
+            appliedCount++;
+          }
+        });
+      });
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
-    // Name popup
-    document.getElementById("btnEditName").addEventListener("click", () => {
-      const nameInp = document.getElementById("nameInput");
-      nameInp.value = state.name_value || "";
-      openModal("nameModal");
-      setTimeout(() => nameInp.focus(), 50);
-    });
-
-    function saveNameFromModal() {
-      state.name_value = document.getElementById("nameInput").value.trim();
-      closeModal("nameModal");
-      touchTimestampAndRefresh();
-    }
-
-    document.getElementById("btnNameSave").addEventListener("click", saveNameFromModal);
-    document.getElementById("btnNameCancel").addEventListener("click", () => closeModal("nameModal"));
-    document.getElementById("nameInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") saveNameFromModal();
-    });
-
-    // Cell correction menu
-    function openCellCorrectionMenu(rowName, colKey) {
-      activeCell = { rowName, colKey };
-      const cur = state.totals[rowName][colKey];
-      const hasHist = state.history[rowName][colKey].length > 0;
-      document.getElementById("cellMenuTitle").textContent = `${rowName} | ${colKey.toUpperCase()} (${cur})`;
-
-      const btnUndo = document.getElementById("btnCellUndo");
-      btnUndo.textContent = hasHist ? "Undo Last (<-)" : "Undo Last (Empty)";
-      btnUndo.style.background = hasHist ? "#a6731a" : "#404040";
-      btnUndo.disabled = !hasHist;
-
-      openModal("cellMenuModal");
-    }
-
-    document.getElementById("btnCellUndo").addEventListener("click", () => {
-      if (!activeCell) return;
-      const { rowName, colKey } = activeCell;
-      const hist = state.history[rowName][colKey];
-      if (hist.length > 0) {
-        const lastVal = hist.pop();
-        state.totals[rowName][colKey] = Math.max(0, state.totals[rowName][colKey] - lastVal);
-        updateTotalButtonUI(rowName, colKey);
-        touchTimestampAndRefresh();
-      }
-      closeModal("cellMenuModal");
-    });
-
-    document.getElementById("btnCellEdit").addEventListener("click", () => {
-      if (!activeCell) return;
-      const { rowName, colKey } = activeCell;
-      closeModal("cellMenuModal");
-      document.getElementById("editTotalTitle").textContent = `${rowName} | ${colKey.toUpperCase()}`;
-      const edInp = document.getElementById("editTotalInput");
-      edInp.value = String(state.totals[rowName][colKey]);
-      openModal("editTotalModal");
-      setTimeout(() => edInp.focus(), 50);
-    });
-
-    document.getElementById("btnCellZero").addEventListener("click", () => {
-      if (!activeCell) return;
-      const { rowName, colKey } = activeCell;
-      state.totals[rowName][colKey] = 0;
-      state.history[rowName][colKey] = [];
-      updateTotalButtonUI(rowName, colKey);
-      touchTimestampAndRefresh();
-      closeModal("cellMenuModal");
-    });
-
-    document.getElementById("btnCellCancel").addEventListener("click", () => closeModal("cellMenuModal"));
-
-    function saveEditedTotal() {
-      if (!activeCell) return;
-      const { rowName, colKey } = activeCell;
-      const raw = document.getElementById("editTotalInput").value.trim();
-      const num = raw === "" ? 0 : Math.max(0, parseInt(raw, 10) || 0);
-      state.totals[rowName][colKey] = num;
-      state.history[rowName][colKey] = num > 0 ? [num] : [];
-      updateTotalButtonUI(rowName, colKey);
-      closeModal("editTotalModal");
-      touchTimestampAndRefresh();
-    }
-
-    document.getElementById("btnEditTotalSave").addEventListener("click", saveEditedTotal);
-    document.getElementById("btnEditTotalCancel").addEventListener("click", () => closeModal("editTotalModal"));
-    document.getElementById("editTotalInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") saveEditedTotal();
-    });
-
-    // Reset All (long press -> confirm)
-    attachLongPress(document.getElementById("btnResetAll"), () => openModal("resetModal"), 700);
-    document.getElementById("btnResetCancel").addEventListener("click", () => closeModal("resetModal"));
-    document.getElementById("btnResetConfirm").addEventListener("click", () => {
-      for (const r of ROW_NAMES) {
-        for (const c of COL_KEYS) {
-          state.totals[r][c] = 0;
-          state.history[r][c] = [];
-          updateTotalButtonUI(r, c);
-          const inp = document.getElementById(`inp_${r}_${c}`);
-          if (inp) inp.value = "";
-        }
-      }
-      closeModal("resetModal");
-      touchTimestampAndRefresh();
-    });
-
-    // Report popup + Save Table PNG + WhatsApp
-    document.getElementById("btnReport").addEventListener("click", () => {
-      state.last_timestamp = nowDeStr();
-      refreshMetaBar();
+      renderAll();
       saveState();
 
-      const cleanName = (state.name_value || "").trim() || "-";
-      document.getElementById("repName").textContent = `Name: ${cleanName}`;
-      document.getElementById("repDate").textContent = state.last_timestamp;
-      document.getElementById("reportStatus").textContent = "";
-      document.getElementById("btnSaveTable").textContent = "Save Table";
+      if (appliedCount > 0) {
+        statusText.textContent = "Änderungen übernommen (APPLY)";
+      } else {
+        statusText.textContent = "Keine ausstehenden Änderungen";
+      }
+    }
 
-      const repBody = document.getElementById("reportTableBody");
-      repBody.innerHTML = "";
+    function resetAll() {
+      const ok = confirm("Alle Werte und Namen wirklich auf 0 zurücksetzen?");
+      if (!ok) return;
 
-      for (const r of ROW_NAMES) {
-        const tr = document.createElement("tr");
-        const tdSize = document.createElement("td");
-        tdSize.className = "rep-size";
-        tdSize.textContent = r;
-        tr.appendChild(tdSize);
+      totals = createEmptyGrid();
+      pending = createEmptyGrid();
+      userNameInput.value = "";
+      try {
+        localStorage.removeItem(NAME_STORAGE_KEY);
+      } catch (e) {}
+      renderAll();
+      saveState();
+      statusText.textContent = "Alles zurückgesetzt";
+    }
 
-        for (const c of COL_KEYS) {
-          const val = state.totals[r][c];
-          const tdVal = document.createElement("td");
-          tdVal.className = "rep-val";
-          tdVal.textContent = String(val);
-          tdVal.style.color = val >= 1 ? "#4dff88" : "#ffffff";
-          tr.appendChild(tdVal);
+    function renderAll() {
+      let pendingCells = 0;
+
+      SIZES.forEach(size => {
+        CATEGORIES.forEach(cat => {
+          const totalEl = document.getElementById(`total-${size}-${cat.key}`);
+          const pendingEl = document.getElementById(`pending-${size}-${cat.key}`);
+
+          const tVal = totals[size][cat.key];
+          const pVal = pending[size][cat.key];
+
+          totalEl.textContent = String(tVal);
+          pendingEl.textContent = formatPending(pVal);
+
+          pendingEl.classList.remove("has-add", "has-sub");
+          if (pVal > 0) {
+            pendingEl.classList.add("has-add");
+            pendingCells++;
+          } else if (pVal < 0) {
+            pendingEl.classList.add("has-sub");
+            pendingCells++;
+          }
+        });
+      });
+
+      pendingSummary.textContent = `Ausstehend: ${pendingCells}`;
+    }
+
+    function generateReportText() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const min = String(now.getMinutes()).padStart(2, "0");
+      const workerName = userNameInput.value.trim() || "-";
+
+      const lines = [];
+      lines.push("MARKEN INVENTUR BERICHT");
+      lines.push(`Name: ${workerName}`);
+      lines.push(`Datum: ${dd}.${mm}.${yyyy} | ${hh}:${min}`);
+      lines.push("----------------------------------------");
+
+      let grandTotal = 0;
+
+      CATEGORIES.forEach(cat => {
+        let catSum = 0;
+        const sizeParts = [];
+
+        SIZES.forEach(size => {
+          const val = totals[size][cat.key];
+          catSum += val;
+          grandTotal += val;
+          sizeParts.push(`${size}L: ${val}`);
+        });
+
+        lines.push(`${cat.label} (Gesamt: ${catSum})`);
+        lines.push(`  ${sizeParts.join(" | ")}`);
+      });
+
+      lines.push("----------------------------------------");
+      lines.push(`GESAMTSUMME ALLE BOXEN: ${grandTotal}`);
+
+      return lines.join("\n");
+    }
+
+    async function captureTableImageBlob() {
+      const captureArea = document.getElementById("captureArea");
+      const canvas = await html2canvas(captureArea, {
+        backgroundColor: "#0d0d0f",
+        scale: 2,
+        useCORS: true
+      });
+
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => resolve(blob), "image/png");
+      });
+    }
+
+    async function downloadReportImage() {
+      try {
+        statusText.textContent = "Bild wird erstellt...";
+        const blob = await captureTableImageBlob();
+        if (!blob) {
+          statusText.textContent = "Fehler beim Erstellen des Bildes";
+          return;
         }
-        repBody.appendChild(tr);
+
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, "0");
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const yyyy = now.getFullYear();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const min = String(now.getMinutes()).padStart(2, "0");
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Marken_Inventur_${yyyy}-${mm}-${dd}_${hh}-${min}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        statusText.textContent = "PNG-Bild gespeichert";
+      } catch (err) {
+        statusText.textContent = "Bild-Export fehlgeschlagen";
       }
+    }
 
-      openModal("reportModal");
-    });
-
-    document.getElementById("btnSaveTable").addEventListener("click", async () => {
-      const statusEl = document.getElementById("reportStatus");
-      const saveBtn = document.getElementById("btnSaveTable");
-      const target = document.getElementById("reportSnapshot");
-
-      if (typeof html2canvas !== "function") {
-        statusEl.style.color = "#ff7373";
-        statusEl.textContent = "Image exporter unavailable offline";
-        return;
-      }
+    async function openReport() {
+      applyPending();
+      lastReportText = generateReportText();
+      reportTextarea.value = lastReportText;
+      reportModalBackdrop.classList.add("open");
 
       try {
-        statusEl.style.color = "#ffe98c";
-        statusEl.textContent = "Saving image...";
-        const canvas = await html2canvas(target, {
-          backgroundColor: "#0d0d0f",
-          scale: 2,
-          useCORS: true
-        });
-        const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 15);
-        const fileName = `marken_table_${stamp}.png`;
-        const link = document.createElement("a");
-        link.download = fileName;
-        link.href = canvas.toDataURL("image/png");
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(lastReportText);
+          statusText.textContent = "Bericht erstellt & kopiert";
+        } else {
+          statusText.textContent = "Bericht erstellt";
+        }
+      } catch (e) {
+        statusText.textContent = "Bericht erstellt";
+      }
 
-        statusEl.style.color = "#4dff88";
-        statusEl.textContent = `Saved: ${fileName}`;
-        saveBtn.textContent = "Saved!";
-      } catch (_) {
-        statusEl.style.color = "#ff7373";
-        statusEl.textContent = "Save failed";
+      await downloadReportImage();
+    }
+
+    function closeReportModal() {
+      reportModalBackdrop.classList.remove("open");
+    }
+
+    async function copyReportOnly() {
+      const txt = reportTextarea.value || generateReportText();
+      try {
+        await navigator.clipboard.writeText(txt);
+        statusText.textContent = "Bericht in Zwischenablage kopiert";
+      } catch (e) {
+        reportTextarea.select();
+        document.execCommand("copy");
+        statusText.textContent = "Bericht kopiert";
+      }
+    }
+
+    function sendToWhatsApp() {
+      applyPending();
+      const txt = generateReportText();
+      lastReportText = txt;
+      const encoded = encodeURIComponent(txt);
+      const waUrl = `https://wa.me/?text=${encoded}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+      statusText.textContent = "WhatsApp geöffnet";
+    }
+
+    document.getElementById("applyBtn").addEventListener("click", applyPending);
+    document.getElementById("reportBtn").addEventListener("click", openReport);
+    document.getElementById("whatsappBtn").addEventListener("click", sendToWhatsApp);
+    document.getElementById("resetBtn").addEventListener("click", resetAll);
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeReportModal);
+    document.getElementById("closeModalBtn2").addEventListener("click", closeReportModal);
+    document.getElementById("copyReportBtn").addEventListener("click", copyReportOnly);
+    document.getElementById("downloadImgBtn").addEventListener("click", downloadReportImage);
+
+    reportModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === reportModalBackdrop) {
+        closeReportModal();
       }
     });
 
-    document.getElementById("btnOpenWhatsapp").addEventListener("click", () => {
-      window.open("https://wa.me/", "_blank", "noopener,noreferrer");
-    });
-
-    document.getElementById("btnReportClose").addEventListener("click", () => closeModal("reportModal"));
-
-    // Optional local logo detection if placed next to index.html
-    (function tryLoadLogo() {
-      const box = document.getElementById("logoBox");
-      const candidates = ["marken_logo.png", "logo.png"];
-      let idx = 0;
-
-      function tryNext() {
-        if (idx >= candidates.length) return;
-        const img = new Image();
-        img.onload = () => {
-          const fallback = document.getElementById("logoFallback");
-          if (fallback) fallback.remove();
-          box.appendChild(img);
-        };
-        img.onerror = () => {
-          idx += 1;
-          tryNext();
-        };
-        img.src = candidates[idx];
-      }
-      tryNext();
-    })();
-
-    refreshMetaBar();
     buildTable();
+    loadState();
+    renderAll();
+    updateDateTime();
+    setInterval(updateDateTime, 15000);
   </script>
 </body>
 </html>

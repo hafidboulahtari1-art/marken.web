@@ -1,20 +1,877 @@
-{
-  "name": "Marken Inventur",
-  "short_name": "Marken",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#0d0d0f",
-  "theme_color": "#0d0d0f",
-  "icons": [
-    {
-      "src": "./marken_logo.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "./marken_logo.png",
-      "sizes": "512x512",
-      "type": "image/png"
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marken Inventur</title>
+
+  <!-- PWA Settings -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0d0d0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Marken" />
+  <link rel="apple-touch-icon" href="./marken_logo.png" />
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #0d0d0f;
+      --panel: #16181d;
+      --row-alt: #1b1e24;
+      --border: #2c313a;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #16a34a;
+      --green-hover: #15803d;
+      --red: #dc2626;
+      --red-hover: #b91c1c;
+      --amber: #d97706;
+      --amber-hover: #b45309;
+      --whatsapp: #22c55e;
+      --whatsapp-hover: #16a34a;
     }
-  ]
-}
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 960px;
+    }
+
+    .capture-area {
+      background: var(--bg);
+      padding: 8px;
+      border-radius: 6px;
+    }
+
+    .logo-box {
+      width: 100%;
+      background: #14365d;
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 110px;
+      max-height: 190px;
+      padding: 4px 8px;
+    }
+
+    .logo-box img {
+      width: 100%;
+      height: auto;
+      max-height: 180px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #12151b;
+      border: 1px solid var(--border);
+      border-top: none;
+      padding: 7px 10px;
+      flex-wrap: wrap;
+    }
+
+    .name-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .name-label {
+      font-size: 13px;
+      font-weight: bold;
+      color: #60a5fa;
+      white-space: nowrap;
+    }
+
+    .name-input {
+      flex: 1;
+      min-width: 140px;
+      max-width: 260px;
+      background: #0b0d10;
+      color: #ffffff;
+      border: 1px solid #39414e;
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-size: 13px;
+      font-weight: bold;
+      user-select: text;
+      outline: none;
+    }
+
+    .name-input:focus {
+      border-color: var(--accent);
+    }
+
+    .date-box {
+      font-size: 12px;
+      font-weight: bold;
+      color: #e5e7eb;
+      background: #1b2028;
+      border: 1px solid #323946;
+      padding: 5px 9px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      text-align: center;
+      vertical-align: middle;
+      padding: 0;
+    }
+
+    thead th {
+      height: 34px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #fff;
+      letter-spacing: 0.2px;
+    }
+
+    .col-size { width: 15%; }
+    .col-cat  { width: 21.25%; }
+
+    .th-size  { background: #9a3412; }
+    .th-credo { background: #15803d; }
+    .th-s4    { background: #1d4ed8; }
+    .th-20m   { background: #374151; }
+    .th-s22   { background: #b91c1c; }
+
+    tbody tr:nth-child(odd)  { background: var(--panel); }
+    tbody tr:nth-child(even) { background: var(--row-alt); }
+
+    .size-cell {
+      height: 76px;
+      font-weight: bold;
+      font-size: 14px;
+      line-height: 1.25;
+      color: #f59e0b;
+      background: #14171d;
+    }
+
+    .size-sub {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .data-cell {
+      height: 76px;
+      padding: 4px 5px;
+    }
+
+    .cell-stack {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .total-display {
+      height: 31px;
+      line-height: 31px;
+      font-size: 17px;
+      font-weight: bold;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 3px;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 31px;
+    }
+
+    .pending-box {
+      flex: 1;
+      height: 31px;
+      line-height: 31px;
+      background: #252932;
+      border: 1px solid #3b4252;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #e5e7eb;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0 4px;
+    }
+
+    .pending-box.has-add {
+      background: #132a1c;
+      border-color: #22c55e;
+      color: #86efac;
+    }
+
+    .pending-box.has-sub {
+      background: #2d1418;
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .step-btn {
+      width: 31px;
+      height: 31px;
+      border: none;
+      border-radius: 3px;
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-plus {
+      background: var(--green);
+    }
+    .btn-plus:hover {
+      background: var(--green-hover);
+    }
+
+    .btn-minus {
+      background: var(--red);
+    }
+    .btn-minus:hover {
+      background: var(--red-hover);
+    }
+
+    .step-btn:active {
+      transform: scale(0.95);
+    }
+
+    .controls-bar {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .main-btn {
+      height: 42px;
+      border: none;
+      border-radius: 5px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-apply    { background: var(--accent); }
+    .btn-apply:hover { background: var(--accent-hover); }
+
+    .btn-report   { background: var(--amber); }
+    .btn-report:hover { background: var(--amber-hover); }
+
+    .btn-whatsapp { background: var(--whatsapp); color: #081b10; }
+    .btn-whatsapp:hover { background: var(--whatsapp-hover); color: #fff; }
+
+    .btn-reset    { background: #374151; }
+    .btn-reset:hover { background: #4b5563; }
+
+    .main-btn:active {
+      transform: scale(0.98);
+    }
+
+    .status-line {
+      margin-top: 8px;
+      min-height: 20px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .report-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 999;
+    }
+
+    .report-modal-backdrop.open {
+      display: flex;
+    }
+
+    .report-modal {
+      width: 100%;
+      max-width: 680px;
+      background: #14171d;
+      border: 1.5px solid #333b48;
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+    }
+
+    .report-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .report-modal-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #fbbf24;
+    }
+
+    .close-modal-btn {
+      background: #272c36;
+      color: #fff;
+      border: 1px solid #3c4454;
+      border-radius: 4px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .report-textarea {
+      width: 100%;
+      height: 300px;
+      background: #0b0d11;
+      color: #f3f4f6;
+      border: 1px solid #2f3746;
+      border-radius: 5px;
+      padding: 10px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      resize: vertical;
+      user-select: text;
+    }
+
+    .report-modal-actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .modal-action-btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 5px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 6px; }
+      .capture-area { padding: 4px; }
+      .logo-box { min-height: 85px; max-height: 140px; }
+      .logo-box img { max-height: 130px; }
+      thead th { font-size: 11px; height: 30px; }
+      .size-cell, .data-cell { height: 70px; }
+      .size-cell { font-size: 12px; }
+      .size-sub { font-size: 10px; }
+      .total-display { font-size: 15px; height: 28px; line-height: 28px; }
+      .action-row { height: 28px; gap: 3px; }
+      .pending-box { height: 28px; line-height: 28px; font-size: 11px; }
+      .step-btn { width: 26px; height: 28px; font-size: 15px; }
+      .controls-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div id="captureArea" class="capture-area">
+      <div class="logo-box">
+        <img id="brandLogo" src="./marken_logo.png" alt="Marken Logo" />
+      </div>
+
+      <div class="meta-bar">
+        <div class="name-group">
+          <label for="userNameInput" class="name-label">Name:</label>
+          <input
+            type="text"
+            id="userNameInput"
+            class="name-input"
+            placeholder="Name eingeben..."
+            autocomplete="off"
+          />
+        </div>
+        <div id="liveDateTime" class="date-box">--.--.---- | --:--</div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th class="col-size th-size">Size</th>
+            <th class="col-cat th-credo">Credo Boxen</th>
+            <th class="col-cat th-s4">T'cs-S4</th>
+            <th class="col-cat th-20m">T'cs-20M</th>
+            <th class="col-cat th-s22">T'cs-S22</th>
+          </tr>
+        </thead>
+        <tbody id="inventoryBody"></tbody>
+      </table>
+    </div>
+
+    <div class="controls-bar">
+      <button type="button" id="applyBtn" class="main-btn btn-apply">APPLY</button>
+      <button type="button" id="reportBtn" class="main-btn btn-report">REPORT</button>
+      <button type="button" id="whatsappBtn" class="main-btn btn-whatsapp">WhatsApp</button>
+      <button type="button" id="resetBtn" class="main-btn btn-reset">RESET</button>
+    </div>
+
+    <div class="status-line">
+      <span id="statusText">Bereit</span>
+      <span id="pendingSummary">Ausstehend: 0</span>
+    </div>
+  </div>
+
+  <div id="reportModalBackdrop" class="report-modal-backdrop">
+    <div class="report-modal">
+      <div class="report-modal-header">
+        <div class="report-modal-title">Inventur Bericht</div>
+        <button type="button" id="closeModalBtn" class="close-modal-btn">X</button>
+      </div>
+      <textarea id="reportTextarea" class="report-textarea" readonly></textarea>
+      <div class="report-modal-actions">
+        <button type="button" id="copyReportBtn" class="modal-action-btn" style="background:#2563eb;">Bericht kopieren</button>
+        <button type="button" id="downloadImgBtn" class="modal-action-btn" style="background:#d97706;">Bild speichern</button>
+        <button type="button" id="closeModalBtn2" class="modal-action-btn" style="background:#374151;">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    const SIZES = ["04", "12", "16", "28", "56", "96"];
+    const CATEGORIES = [
+      { key: "credo", label: "Credo Boxen" },
+      { key: "s4",    label: "T'cs-S4" },
+      { key: "20m",   label: "T'cs-20M" },
+      { key: "s22",   label: "T'cs-S22" }
+    ];
+
+    const STORAGE_KEY = "marken_inventur_state_v1";
+    const NAME_STORAGE_KEY = "marken_inventur_name_v1";
+
+    function createEmptyGrid() {
+      const grid = {};
+      SIZES.forEach(size => {
+        grid[size] = {};
+        CATEGORIES.forEach(cat => {
+          grid[size][cat.key] = 0;
+        });
+      });
+      return grid;
+    }
+
+    let totals = createEmptyGrid();
+    let pending = createEmptyGrid();
+    let lastReportText = "";
+
+    const inventoryBody = document.getElementById("inventoryBody");
+    const statusText = document.getElementById("statusText");
+    const pendingSummary = document.getElementById("pendingSummary");
+    const userNameInput = document.getElementById("userNameInput");
+    const liveDateTime = document.getElementById("liveDateTime");
+    const reportModalBackdrop = document.getElementById("reportModalBackdrop");
+    const reportTextarea = document.getElementById("reportTextarea");
+
+    function updateDateTime() {
+      const now = new Date();
+      const days = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+      const dayName = days[now.getDay()];
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const min = String(now.getMinutes()).padStart(2, "0");
+      liveDateTime.textContent = `${dayName}, ${dd}.${mm}.${yyyy} | ${hh}:${min}`;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ totals, pending }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const savedName = localStorage.getItem(NAME_STORAGE_KEY);
+        if (savedName !== null) {
+          userNameInput.value = savedName;
+        }
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        SIZES.forEach(size => {
+          CATEGORIES.forEach(cat => {
+            const tVal = Number(parsed?.totals?.[size]?.[cat.key]);
+            const pVal = Number(parsed?.pending?.[size]?.[cat.key]);
+            totals[size][cat.key] = Number.isFinite(tVal) && tVal >= 0 ? Math.floor(tVal) : 0;
+            pending[size][cat.key] = Number.isFinite(pVal) ? Math.trunc(pVal) : 0;
+          });
+        });
+      } catch (e) {}
+    }
+
+    userNameInput.addEventListener("input", () => {
+      try {
+        localStorage.setItem(NAME_STORAGE_KEY, userNameInput.value);
+      } catch (e) {}
+    });
+
+    function buildTable() {
+      inventoryBody.innerHTML = "";
+      SIZES.forEach(size => {
+        const tr = document.createElement("tr");
+
+        const sizeTd = document.createElement("td");
+        sizeTd.className = "size-cell";
+        sizeTd.innerHTML = `${size}<span class="size-sub">Lieter</span>`;
+        tr.appendChild(sizeTd);
+
+        CATEGORIES.forEach(cat => {
+          const td = document.createElement("td");
+          td.className = "data-cell";
+
+          const stack = document.createElement("div");
+          stack.className = "cell-stack";
+
+          const totalDiv = document.createElement("div");
+          totalDiv.className = "total-display";
+          totalDiv.id = `total-${size}-${cat.key}`;
+          totalDiv.textContent = "0";
+
+          const actionRow = document.createElement("div");
+          actionRow.className = "action-row";
+
+          const minusBtn = document.createElement("button");
+          minusBtn.type = "button";
+          minusBtn.className = "step-btn btn-minus";
+          minusBtn.textContent = "-";
+          minusBtn.addEventListener("click", () => changePending(size, cat.key, -1));
+
+          const pendingBox = document.createElement("div");
+          pendingBox.className = "pending-box";
+          pendingBox.id = `pending-${size}-${cat.key}`;
+          pendingBox.textContent = "+0";
+
+          const plusBtn = document.createElement("button");
+          plusBtn.type = "button";
+          plusBtn.className = "step-btn btn-plus";
+          plusBtn.textContent = "+";
+          plusBtn.addEventListener("click", () => changePending(size, cat.key, +1));
+
+          actionRow.appendChild(minusBtn);
+          actionRow.appendChild(pendingBox);
+          actionRow.appendChild(plusBtn);
+
+          stack.appendChild(totalDiv);
+          stack.appendChild(actionRow);
+          td.appendChild(stack);
+          tr.appendChild(td);
+        });
+
+        inventoryBody.appendChild(tr);
+      });
+    }
+
+    function formatPending(val) {
+      if (val > 0) return `+${val}`;
+      if (val < 0) return `${val}`;
+      return "+0";
+    }
+
+    function changePending(size, catKey, delta) {
+      const currentTotal = totals[size][catKey];
+      const currentPending = pending[size][catKey];
+      const nextPending = currentPending + delta;
+
+      if (currentTotal + nextPending < 0) {
+        statusText.textContent = `Kann unter 0 nicht fallen (${size}L - ${catKey.toUpperCase()})`;
+        return;
+      }
+
+      pending[size][catKey] = nextPending;
+      renderAll();
+      saveState();
+      statusText.textContent = `Geändert: ${size}L (${formatPending(nextPending)}) -> APPLY drücken`;
+    }
+
+    function applyPending() {
+      let appliedCount = 0;
+      SIZES.forEach(size => {
+        CATEGORIES.forEach(cat => {
+          const p = pending[size][cat.key];
+          if (p !== 0) {
+            totals[size][cat.key] = Math.max(0, totals[size][cat.key] + p);
+            pending[size][cat.key] = 0;
+            appliedCount++;
+          }
+        });
+      });
+
+      renderAll();
+      saveState();
+
+      if (appliedCount > 0) {
+        statusText.textContent = "Änderungen übernommen (APPLY)";
+      } else {
+        statusText.textContent = "Keine ausstehenden Änderungen";
+      }
+    }
+
+    function resetAll() {
+      const ok = confirm("Alle Werte und Namen wirklich auf 0 zurücksetzen?");
+      if (!ok) return;
+
+      totals = createEmptyGrid();
+      pending = createEmptyGrid();
+      userNameInput.value = "";
+      try {
+        localStorage.removeItem(NAME_STORAGE_KEY);
+      } catch (e) {}
+      renderAll();
+      saveState();
+      statusText.textContent = "Alles zurückgesetzt";
+    }
+
+    function renderAll() {
+      let pendingCells = 0;
+
+      SIZES.forEach(size => {
+        CATEGORIES.forEach(cat => {
+          const totalEl = document.getElementById(`total-${size}-${cat.key}`);
+          const pendingEl = document.getElementById(`pending-${size}-${cat.key}`);
+
+          const tVal = totals[size][cat.key];
+          const pVal = pending[size][cat.key];
+
+          totalEl.textContent = String(tVal);
+          pendingEl.textContent = formatPending(pVal);
+
+          pendingEl.classList.remove("has-add", "has-sub");
+          if (pVal > 0) {
+            pendingEl.classList.add("has-add");
+            pendingCells++;
+          } else if (pVal < 0) {
+            pendingEl.classList.add("has-sub");
+            pendingCells++;
+          }
+        });
+      });
+
+      pendingSummary.textContent = `Ausstehend: ${pendingCells}`;
+    }
+
+    function generateReportText() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const min = String(now.getMinutes()).padStart(2, "0");
+      const workerName = userNameInput.value.trim() || "-";
+
+      const lines = [];
+      lines.push("MARKEN INVENTUR BERICHT");
+      lines.push(`Name: ${workerName}`);
+      lines.push(`Datum: ${dd}.${mm}.${yyyy} | ${hh}:${min}`);
+      lines.push("----------------------------------------");
+
+      let grandTotal = 0;
+
+      CATEGORIES.forEach(cat => {
+        let catSum = 0;
+        const sizeParts = [];
+
+        SIZES.forEach(size => {
+          const val = totals[size][cat.key];
+          catSum += val;
+          grandTotal += val;
+          sizeParts.push(`${size}L: ${val}`);
+        });
+
+        lines.push(`${cat.label} (Gesamt: ${catSum})`);
+        lines.push(`  ${sizeParts.join(" | ")}`);
+      });
+
+      lines.push("----------------------------------------");
+      lines.push(`GESAMTSUMME ALLE BOXEN: ${grandTotal}`);
+
+      return lines.join("\n");
+    }
+
+    async function captureTableImageBlob() {
+      const captureArea = document.getElementById("captureArea");
+      const canvas = await html2canvas(captureArea, {
+        backgroundColor: "#0d0d0f",
+        scale: 2,
+        useCORS: true
+      });
+
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => resolve(blob), "image/png");
+      });
+    }
+
+    async function downloadReportImage() {
+      try {
+        statusText.textContent = "Bild wird erstellt...";
+        const blob = await captureTableImageBlob();
+        if (!blob) {
+          statusText.textContent = "Fehler beim Erstellen des Bildes";
+          return;
+        }
+
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, "0");
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const yyyy = now.getFullYear();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const min = String(now.getMinutes()).padStart(2, "0");
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Marken_Inventur_${yyyy}-${mm}-${dd}_${hh}-${min}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        statusText.textContent = "PNG-Bild gespeichert";
+      } catch (err) {
+        statusText.textContent = "Bild-Export fehlgeschlagen";
+      }
+    }
+
+    async function openReport() {
+      applyPending();
+      lastReportText = generateReportText();
+      reportTextarea.value = lastReportText;
+      reportModalBackdrop.classList.add("open");
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(lastReportText);
+          statusText.textContent = "Bericht erstellt & kopiert";
+        } else {
+          statusText.textContent = "Bericht erstellt";
+        }
+      } catch (e) {
+        statusText.textContent = "Bericht erstellt";
+      }
+
+      await downloadReportImage();
+    }
+
+    function closeReportModal() {
+      reportModalBackdrop.classList.remove("open");
+    }
+
+    async function copyReportOnly() {
+      const txt = reportTextarea.value || generateReportText();
+      try {
+        await navigator.clipboard.writeText(txt);
+        statusText.textContent = "Bericht in Zwischenablage kopiert";
+      } catch (e) {
+        reportTextarea.select();
+        document.execCommand("copy");
+        statusText.textContent = "Bericht kopiert";
+      }
+    }
+
+    function sendToWhatsApp() {
+      applyPending();
+      const txt = generateReportText();
+      lastReportText = txt;
+      const encoded = encodeURIComponent(txt);
+      const waUrl = `https://wa.me/?text=${encoded}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+      statusText.textContent = "WhatsApp geöffnet";
+    }
+
+    document.getElementById("applyBtn").addEventListener("click", applyPending);
+    document.getElementById("reportBtn").addEventListener("click", openReport);
+    document.getElementById("whatsappBtn").addEventListener("click", sendToWhatsApp);
+    document.getElementById("resetBtn").addEventListener("click", resetAll);
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeReportModal);
+    document.getElementById("closeModalBtn2").addEventListener("click", closeReportModal);
+    document.getElementById("copyReportBtn").addEventListener("click", copyReportOnly);
+    document.getElementById("downloadImgBtn").addEventListener("click", downloadReportImage);
+
+    reportModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === reportModalBackdrop) {
+        closeReportModal();
+      }
+    });
+
+    buildTable();
+    loadState();
+    renderAll();
+    updateDateTime();
+    setInterval(updateDateTime, 15000);
+  </script>
+</body>
+</html>
