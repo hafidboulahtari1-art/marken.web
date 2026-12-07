@@ -23,12 +23,8 @@
       --border: #2c313a;
       --text: #f3f5f8;
       --muted: #9aa3b2;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
       --green: #16a34a;
       --green-hover: #15803d;
-      --red: #dc2626;
-      --red-hover: #b91c1c;
       --amber: #d97706;
       --amber-hover: #b45309;
       --whatsapp: #22c55e;
@@ -53,7 +49,7 @@
 
     .app-wrap {
       width: 100%;
-      max-width: 960px;
+      max-width: 1120px;
     }
 
     .capture-area {
@@ -70,12 +66,14 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      padding: 6px;
+      padding: 6px 12px;
     }
 
     .logo-box img {
+      max-width: 460px;
       width: 100%;
       height: auto;
+      max-height: 155px;
       object-fit: contain;
       display: block;
     }
@@ -123,7 +121,7 @@
     }
 
     .name-input:focus {
-      border-color: var(--accent);
+      border-color: #3b82f6;
     }
 
     .date-box {
@@ -154,26 +152,29 @@
 
     thead th {
       height: 34px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: bold;
       color: #fff;
       letter-spacing: 0.2px;
+      padding: 0 4px;
     }
 
-    .col-size { width: 15%; }
-    .col-cat  { width: 21.25%; }
+    .col-size { width: 12%; }
+    .col-cat  { width: 14.666%; }
 
     .th-size  { background: #9a3412; }
     .th-credo { background: #15803d; }
     .th-s4    { background: #1d4ed8; }
     .th-20m   { background: #374151; }
     .th-s22   { background: #b91c1c; }
+    .th-half  { background: #0f766e; }
+    .th-full  { background: #6d28d9; }
 
     tbody tr:nth-child(odd)  { background: var(--panel); }
     tbody tr:nth-child(even) { background: var(--row-alt); }
 
     .size-cell {
-      height: 76px;
+      height: 74px;
       font-weight: bold;
       font-size: 14px;
       line-height: 1.25;
@@ -189,100 +190,58 @@
     }
 
     .data-cell {
-      height: 76px;
-      padding: 4px 5px;
+      height: 74px;
+      padding: 5px 6px;
     }
 
     .cell-stack {
       height: 100%;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 4px;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .total-display {
-      height: 31px;
-      line-height: 31px;
+      width: 100%;
+      height: 30px;
+      line-height: 30px;
       font-size: 17px;
       font-weight: bold;
       color: #ffffff;
-      background: rgba(255, 255, 255, 0.03);
+      background: rgba(255, 255, 255, 0.04);
       border-radius: 3px;
     }
 
-    .action-row {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      height: 31px;
-    }
-
-    .pending-box {
-      flex: 1;
-      height: 31px;
-      line-height: 31px;
-      background: #252932;
-      border: 1px solid #3b4252;
-      border-radius: 3px;
-      font-size: 12px;
-      font-weight: bold;
-      color: #e5e7eb;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      padding: 0 4px;
-    }
-
-    .pending-box.has-add {
-      background: #132a1c;
-      border-color: #22c55e;
-      color: #86efac;
-    }
-
-    .pending-box.has-sub {
-      background: #2d1418;
-      border-color: #ef4444;
-      color: #fca5a5;
-    }
-
-    .step-btn {
-      width: 31px;
-      height: 31px;
+    .single-plus-btn {
+      width: 100%;
+      max-width: 72px;
+      height: 28px;
       border: none;
-      border-radius: 3px;
+      border-radius: 4px;
+      background: var(--green);
       color: #ffffff;
-      font-size: 17px;
+      font-size: 18px;
       font-weight: bold;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
     }
 
-    .btn-plus {
-      background: var(--green);
-    }
-    .btn-plus:hover {
+    .single-plus-btn:hover {
       background: var(--green-hover);
     }
 
-    .btn-minus {
-      background: var(--red);
-    }
-    .btn-minus:hover {
-      background: var(--red-hover);
-    }
-
-    .step-btn:active {
+    .single-plus-btn:active {
       transform: scale(0.95);
     }
 
     .controls-bar {
       margin-top: 10px;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
 
@@ -301,9 +260,6 @@
       gap: 6px;
       text-decoration: none;
     }
-
-    .btn-apply    { background: var(--accent); }
-    .btn-apply:hover { background: var(--accent-hover); }
 
     .btn-report   { background: var(--amber); }
     .btn-report:hover { background: var(--amber-hover); }
@@ -411,19 +367,18 @@
       color: #fff;
     }
 
+    @media (max-width: 780px) {
+      .app-wrap { overflow-x: auto; }
+      table { min-width: 720px; }
+      .meta-bar { min-width: 720px; }
+      .logo-box { min-width: 720px; }
+    }
+
     @media (max-width: 640px) {
       body { padding: 6px; }
       .capture-area { padding: 4px; }
-      .logo-box { padding: 4px; }
-      thead th { font-size: 11px; height: 30px; }
-      .size-cell, .data-cell { height: 70px; }
-      .size-cell { font-size: 12px; }
-      .size-sub { font-size: 10px; }
-      .total-display { font-size: 15px; height: 28px; line-height: 28px; }
-      .action-row { height: 28px; gap: 3px; }
-      .pending-box { height: 28px; line-height: 28px; font-size: 11px; }
-      .step-btn { width: 26px; height: 28px; font-size: 15px; }
-      .controls-bar { grid-template-columns: repeat(2, 1fr); }
+      .logo-box img { max-height: 120px; max-width: 340px; }
+      .controls-bar { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -456,6 +411,8 @@
             <th class="col-cat th-s4">T'cs-S4</th>
             <th class="col-cat th-20m">T'cs-20M</th>
             <th class="col-cat th-s22">T'cs-S22</th>
+            <th class="col-cat th-half">Halp- Pallet</th>
+            <th class="col-cat th-full">Full- Pallet</th>
           </tr>
         </thead>
         <tbody id="inventoryBody"></tbody>
@@ -463,7 +420,6 @@
     </div>
 
     <div class="controls-bar">
-      <button type="button" id="applyBtn" class="main-btn btn-apply">APPLY</button>
       <button type="button" id="reportBtn" class="main-btn btn-report">REPORT</button>
       <button type="button" id="whatsappBtn" class="main-btn btn-whatsapp">WhatsApp</button>
       <button type="button" id="resetBtn" class="main-btn btn-reset">RESET</button>
@@ -471,7 +427,7 @@
 
     <div class="status-line">
       <span id="statusText">Bereit</span>
-      <span id="pendingSummary">Ausstehend: 0</span>
+      <span id="grandTotalSummary">Gesamt: 0</span>
     </div>
   </div>
 
@@ -502,10 +458,12 @@
       { key: "credo", label: "Credo Boxen" },
       { key: "s4",    label: "T'cs-S4" },
       { key: "20m",   label: "T'cs-20M" },
-      { key: "s22",   label: "T'cs-S22" }
+      { key: "s22",   label: "T'cs-S22" },
+      { key: "half",  label: "Halp- Pallet" },
+      { key: "full",  label: "Full- Pallet" }
     ];
 
-    const STORAGE_KEY = "marken_inventur_state_v1";
+    const STORAGE_KEY = "marken_inventur_state_v2";
     const NAME_STORAGE_KEY = "marken_inventur_name_v1";
 
     function createEmptyGrid() {
@@ -520,12 +478,11 @@
     }
 
     let totals = createEmptyGrid();
-    let pending = createEmptyGrid();
     let lastReportText = "";
 
     const inventoryBody = document.getElementById("inventoryBody");
     const statusText = document.getElementById("statusText");
-    const pendingSummary = document.getElementById("pendingSummary");
+    const grandTotalSummary = document.getElementById("grandTotalSummary");
     const userNameInput = document.getElementById("userNameInput");
     const liveDateTime = document.getElementById("liveDateTime");
     const reportModalBackdrop = document.getElementById("reportModalBackdrop");
@@ -545,7 +502,7 @@
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ totals, pending }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(totals));
       } catch (e) {}
     }
 
@@ -560,10 +517,8 @@
         const parsed = JSON.parse(raw);
         SIZES.forEach(size => {
           CATEGORIES.forEach(cat => {
-            const tVal = Number(parsed?.totals?.[size]?.[cat.key]);
-            const pVal = Number(parsed?.pending?.[size]?.[cat.key]);
-            totals[size][cat.key] = Number.isFinite(tVal) && tVal >= 0 ? Math.floor(tVal) : 0;
-            pending[size][cat.key] = Number.isFinite(pVal) ? Math.trunc(pVal) : 0;
+            const val = Number(parsed?.[size]?.[cat.key]);
+            totals[size][cat.key] = Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0;
           });
         });
       } catch (e) {}
@@ -597,32 +552,14 @@
           totalDiv.id = `total-${size}-${cat.key}`;
           totalDiv.textContent = "0";
 
-          const actionRow = document.createElement("div");
-          actionRow.className = "action-row";
-
-          const minusBtn = document.createElement("button");
-          minusBtn.type = "button";
-          minusBtn.className = "step-btn btn-minus";
-          minusBtn.textContent = "-";
-          minusBtn.addEventListener("click", () => changePending(size, cat.key, -1));
-
-          const pendingBox = document.createElement("div");
-          pendingBox.className = "pending-box";
-          pendingBox.id = `pending-${size}-${cat.key}`;
-          pendingBox.textContent = "+0";
-
           const plusBtn = document.createElement("button");
           plusBtn.type = "button";
-          plusBtn.className = "step-btn btn-plus";
+          plusBtn.className = "single-plus-btn";
           plusBtn.textContent = "+";
-          plusBtn.addEventListener("click", () => changePending(size, cat.key, +1));
-
-          actionRow.appendChild(minusBtn);
-          actionRow.appendChild(pendingBox);
-          actionRow.appendChild(plusBtn);
+          plusBtn.addEventListener("click", () => incrementCell(size, cat));
 
           stack.appendChild(totalDiv);
-          stack.appendChild(actionRow);
+          stack.appendChild(plusBtn);
           td.appendChild(stack);
           tr.appendChild(td);
         });
@@ -631,49 +568,11 @@
       });
     }
 
-    function formatPending(val) {
-      if (val > 0) return `+${val}`;
-      if (val < 0) return `${val}`;
-      return "+0";
-    }
-
-    function changePending(size, catKey, delta) {
-      const currentTotal = totals[size][catKey];
-      const currentPending = pending[size][catKey];
-      const nextPending = currentPending + delta;
-
-      if (currentTotal + nextPending < 0) {
-        statusText.textContent = `Kann unter 0 nicht fallen (${size}L - ${catKey.toUpperCase()})`;
-        return;
-      }
-
-      pending[size][catKey] = nextPending;
+    function incrementCell(size, cat) {
+      totals[size][cat.key] = (totals[size][cat.key] || 0) + 1;
       renderAll();
       saveState();
-      statusText.textContent = `Geändert: ${size}L (${formatPending(nextPending)}) -> APPLY drücken`;
-    }
-
-    function applyPending() {
-      let appliedCount = 0;
-      SIZES.forEach(size => {
-        CATEGORIES.forEach(cat => {
-          const p = pending[size][cat.key];
-          if (p !== 0) {
-            totals[size][cat.key] = Math.max(0, totals[size][cat.key] + p);
-            pending[size][cat.key] = 0;
-            appliedCount++;
-          }
-        });
-      });
-
-      renderAll();
-      saveState();
-
-      if (appliedCount > 0) {
-        statusText.textContent = "Änderungen übernommen (APPLY)";
-      } else {
-        statusText.textContent = "Keine ausstehenden Änderungen";
-      }
+      statusText.textContent = `+1: ${size}L (${cat.label}) -> ${totals[size][cat.key]}`;
     }
 
     function resetAll() {
@@ -681,7 +580,6 @@
       if (!ok) return;
 
       totals = createEmptyGrid();
-      pending = createEmptyGrid();
       userNameInput.value = "";
       try {
         localStorage.removeItem(NAME_STORAGE_KEY);
@@ -692,31 +590,18 @@
     }
 
     function renderAll() {
-      let pendingCells = 0;
+      let grandTotal = 0;
 
       SIZES.forEach(size => {
         CATEGORIES.forEach(cat => {
           const totalEl = document.getElementById(`total-${size}-${cat.key}`);
-          const pendingEl = document.getElementById(`pending-${size}-${cat.key}`);
-
-          const tVal = totals[size][cat.key];
-          const pVal = pending[size][cat.key];
-
-          totalEl.textContent = String(tVal);
-          pendingEl.textContent = formatPending(pVal);
-
-          pendingEl.classList.remove("has-add", "has-sub");
-          if (pVal > 0) {
-            pendingEl.classList.add("has-add");
-            pendingCells++;
-          } else if (pVal < 0) {
-            pendingEl.classList.add("has-sub");
-            pendingCells++;
-          }
+          const val = totals[size][cat.key] || 0;
+          totalEl.textContent = String(val);
+          grandTotal += val;
         });
       });
 
-      pendingSummary.textContent = `Ausstehend: ${pendingCells}`;
+      grandTotalSummary.textContent = `Gesamt: ${grandTotal}`;
     }
 
     function generateReportText() {
@@ -741,7 +626,7 @@
         const sizeParts = [];
 
         SIZES.forEach(size => {
-          const val = totals[size][cat.key];
+          const val = totals[size][cat.key] || 0;
           catSum += val;
           grandTotal += val;
           sizeParts.push(`${size}L: ${val}`);
@@ -802,7 +687,6 @@
     }
 
     async function openReport() {
-      applyPending();
       lastReportText = generateReportText();
       reportTextarea.value = lastReportText;
       reportModalBackdrop.classList.add("open");
@@ -838,7 +722,6 @@
     }
 
     function sendToWhatsApp() {
-      applyPending();
       const txt = generateReportText();
       lastReportText = txt;
       const encoded = encodeURIComponent(txt);
@@ -847,7 +730,6 @@
       statusText.textContent = "WhatsApp geöffnet";
     }
 
-    document.getElementById("applyBtn").addEventListener("click", applyPending);
     document.getElementById("reportBtn").addEventListener("click", openReport);
     document.getElementById("whatsappBtn").addEventListener("click", sendToWhatsApp);
     document.getElementById("resetBtn").addEventListener("click", resetAll);
