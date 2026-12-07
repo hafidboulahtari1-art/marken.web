@@ -60,20 +60,19 @@
 
     .logo-box {
       width: 100%;
+      height: 155px;
       background: #14365d;
       border: 1.5px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      padding: 6px 12px;
+      padding: 6px 10px;
     }
 
     .logo-box img {
-      max-width: 460px;
       width: 100%;
-      height: auto;
-      max-height: 155px;
+      height: 100%;
       object-fit: contain;
       display: block;
     }
@@ -377,7 +376,7 @@
     @media (max-width: 640px) {
       body { padding: 6px; }
       .capture-area { padding: 4px; }
-      .logo-box img { max-height: 120px; max-width: 340px; }
+      .logo-box { height: 115px; }
       .controls-bar { grid-template-columns: 1fr; }
     }
   </style>
