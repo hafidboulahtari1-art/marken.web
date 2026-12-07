@@ -49,7 +49,7 @@
 
     .app-wrap {
       width: 100%;
-      max-width: 1120px;
+      max-width: 960px;
     }
 
     .capture-area {
@@ -151,29 +151,26 @@
 
     thead th {
       height: 34px;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: bold;
       color: #fff;
       letter-spacing: 0.2px;
-      padding: 0 4px;
     }
 
-    .col-size { width: 12%; }
-    .col-cat  { width: 14.666%; }
+    .col-size { width: 16%; }
+    .col-cat  { width: 21%; }
 
     .th-size  { background: #9a3412; }
     .th-credo { background: #15803d; }
     .th-s4    { background: #1d4ed8; }
     .th-20m   { background: #374151; }
     .th-s22   { background: #b91c1c; }
-    .th-half  { background: #0f766e; }
-    .th-full  { background: #6d28d9; }
 
     tbody tr:nth-child(odd)  { background: var(--panel); }
     tbody tr:nth-child(even) { background: var(--row-alt); }
 
     .size-cell {
-      height: 74px;
+      height: 76px;
       font-weight: bold;
       font-size: 14px;
       line-height: 1.25;
@@ -188,22 +185,34 @@
       margin-top: 2px;
     }
 
+    .pallet-label-cell {
+      height: 62px;
+      font-weight: bold;
+      font-size: 13px;
+      color: #fde68a;
+      background: #171b24;
+      padding: 0 6px;
+    }
+
+    .pallet-data-cell {
+      height: 62px;
+      padding: 4px 6px;
+    }
+
     .data-cell {
-      height: 74px;
-      padding: 5px 6px;
+      height: 76px;
+      padding: 4px 6px;
     }
 
     .cell-stack {
       height: 100%;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 4px;
     }
 
     .total-display {
-      width: 100%;
       height: 30px;
       line-height: 30px;
       font-size: 17px;
@@ -213,12 +222,44 @@
       border-radius: 3px;
     }
 
-    .single-plus-btn {
-      width: 100%;
-      max-width: 72px;
-      height: 28px;
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      height: 31px;
+    }
+
+    .qty-input {
+      flex: 1;
+      min-width: 0;
+      height: 31px;
+      background: #0b0d10;
+      color: #ffffff;
+      border: 1px solid #3b4252;
+      border-radius: 3px;
+      font-size: 13px;
+      font-weight: bold;
+      text-align: center;
+      user-select: text;
+      outline: none;
+      padding: 0 4px;
+    }
+
+    .qty-input:focus {
+      border-color: #22c55e;
+    }
+
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .plus-btn {
+      width: 34px;
+      height: 31px;
       border: none;
-      border-radius: 4px;
+      border-radius: 3px;
       background: var(--green);
       color: #ffffff;
       font-size: 18px;
@@ -227,13 +268,14 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
-    .single-plus-btn:hover {
+    .plus-btn:hover {
       background: var(--green-hover);
     }
 
-    .single-plus-btn:active {
+    .plus-btn:active {
       transform: scale(0.95);
     }
 
@@ -245,7 +287,7 @@
     }
 
     .main-btn {
-      height: 42px;
+      height: 44px;
       border: none;
       border-radius: 5px;
       color: #fff;
@@ -260,8 +302,8 @@
       text-decoration: none;
     }
 
-    .btn-report   { background: var(--amber); }
-    .btn-report:hover { background: var(--amber-hover); }
+    .btn-shot     { background: var(--amber); }
+    .btn-shot:hover { background: var(--amber-hover); }
 
     .btn-whatsapp { background: var(--whatsapp); color: #081b10; }
     .btn-whatsapp:hover { background: var(--whatsapp-hover); color: #fff; }
@@ -285,98 +327,19 @@
       flex-wrap: wrap;
     }
 
-    .report-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 999;
-    }
-
-    .report-modal-backdrop.open {
-      display: flex;
-    }
-
-    .report-modal {
-      width: 100%;
-      max-width: 680px;
-      background: #14171d;
-      border: 1.5px solid #333b48;
-      border-radius: 8px;
-      padding: 14px;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
-    }
-
-    .report-modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .report-modal-title {
-      font-size: 15px;
-      font-weight: bold;
-      color: #fbbf24;
-    }
-
-    .close-modal-btn {
-      background: #272c36;
-      color: #fff;
-      border: 1px solid #3c4454;
-      border-radius: 4px;
-      padding: 4px 10px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    .report-textarea {
-      width: 100%;
-      height: 300px;
-      background: #0b0d11;
-      color: #f3f4f6;
-      border: 1px solid #2f3746;
-      border-radius: 5px;
-      padding: 10px;
-      font-family: Consolas, monospace;
-      font-size: 13px;
-      line-height: 1.45;
-      resize: vertical;
-      user-select: text;
-    }
-
-    .report-modal-actions {
-      margin-top: 10px;
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-      flex-wrap: wrap;
-    }
-
-    .modal-action-btn {
-      padding: 8px 14px;
-      border: none;
-      border-radius: 5px;
-      font-weight: bold;
-      font-size: 13px;
-      cursor: pointer;
-      color: #fff;
-    }
-
-    @media (max-width: 780px) {
-      .app-wrap { overflow-x: auto; }
-      table { min-width: 720px; }
-      .meta-bar { min-width: 720px; }
-      .logo-box { min-width: 720px; }
-    }
-
     @media (max-width: 640px) {
       body { padding: 6px; }
       .capture-area { padding: 4px; }
       .logo-box { height: 115px; }
+      thead th { font-size: 11px; height: 30px; }
+      .size-cell, .data-cell { height: 72px; }
+      .pallet-label-cell, .pallet-data-cell { height: 60px; }
+      .size-cell { font-size: 12px; }
+      .size-sub { font-size: 10px; }
+      .total-display { font-size: 15px; height: 28px; line-height: 28px; }
+      .input-row { height: 28px; gap: 3px; }
+      .qty-input { height: 28px; font-size: 12px; }
+      .plus-btn { width: 28px; height: 28px; font-size: 16px; }
       .controls-bar { grid-template-columns: 1fr; }
     }
   </style>
@@ -410,8 +373,6 @@
             <th class="col-cat th-s4">T'cs-S4</th>
             <th class="col-cat th-20m">T'cs-20M</th>
             <th class="col-cat th-s22">T'cs-S22</th>
-            <th class="col-cat th-half">Halp- Pallet</th>
-            <th class="col-cat th-full">Full- Pallet</th>
           </tr>
         </thead>
         <tbody id="inventoryBody"></tbody>
@@ -419,7 +380,7 @@
     </div>
 
     <div class="controls-bar">
-      <button type="button" id="reportBtn" class="main-btn btn-report">REPORT</button>
+      <button type="button" id="shotBtn" class="main-btn btn-shot">Bild speichern</button>
       <button type="button" id="whatsappBtn" class="main-btn btn-whatsapp">WhatsApp</button>
       <button type="button" id="resetBtn" class="main-btn btn-reset">RESET</button>
     </div>
@@ -427,21 +388,6 @@
     <div class="status-line">
       <span id="statusText">Bereit</span>
       <span id="grandTotalSummary">Gesamt: 0</span>
-    </div>
-  </div>
-
-  <div id="reportModalBackdrop" class="report-modal-backdrop">
-    <div class="report-modal">
-      <div class="report-modal-header">
-        <div class="report-modal-title">Inventur Bericht</div>
-        <button type="button" id="closeModalBtn" class="close-modal-btn">X</button>
-      </div>
-      <textarea id="reportTextarea" class="report-textarea" readonly></textarea>
-      <div class="report-modal-actions">
-        <button type="button" id="copyReportBtn" class="modal-action-btn" style="background:#2563eb;">Bericht kopieren</button>
-        <button type="button" id="downloadImgBtn" class="modal-action-btn" style="background:#d97706;">Bild speichern</button>
-        <button type="button" id="closeModalBtn2" class="modal-action-btn" style="background:#374151;">Schließen</button>
-      </div>
     </div>
   </div>
 
@@ -453,39 +399,44 @@
     }
 
     const SIZES = ["04", "12", "16", "28", "56", "96"];
+    const PALLET_ROWS = [
+      { key: "half_pallet", label: "Halp- Pallet" },
+      { key: "full_pallet", label: "Full- Pallet" }
+    ];
     const CATEGORIES = [
       { key: "credo", label: "Credo Boxen" },
       { key: "s4",    label: "T'cs-S4" },
       { key: "20m",   label: "T'cs-20M" },
-      { key: "s22",   label: "T'cs-S22" },
-      { key: "half",  label: "Halp- Pallet" },
-      { key: "full",  label: "Full- Pallet" }
+      { key: "s22",   label: "T'cs-S22" }
     ];
 
-    const STORAGE_KEY = "marken_inventur_state_v2";
+    const STORAGE_KEY = "marken_inventur_state_v3";
     const NAME_STORAGE_KEY = "marken_inventur_name_v1";
 
-    function createEmptyGrid() {
-      const grid = {};
+    function createEmptyData() {
+      const data = { sizes: {}, pallets: {} };
       SIZES.forEach(size => {
-        grid[size] = {};
+        data.sizes[size] = {};
         CATEGORIES.forEach(cat => {
-          grid[size][cat.key] = 0;
+          data.sizes[size][cat.key] = 0;
         });
       });
-      return grid;
+      PALLET_ROWS.forEach(row => {
+        data.pallets[row.key] = {};
+        CATEGORIES.forEach(cat => {
+          data.pallets[row.key][cat.key] = 0;
+        });
+      });
+      return data;
     }
 
-    let totals = createEmptyGrid();
-    let lastReportText = "";
+    let stateData = createEmptyData();
 
     const inventoryBody = document.getElementById("inventoryBody");
     const statusText = document.getElementById("statusText");
     const grandTotalSummary = document.getElementById("grandTotalSummary");
     const userNameInput = document.getElementById("userNameInput");
     const liveDateTime = document.getElementById("liveDateTime");
-    const reportModalBackdrop = document.getElementById("reportModalBackdrop");
-    const reportTextarea = document.getElementById("reportTextarea");
 
     function updateDateTime() {
       const now = new Date();
@@ -501,7 +452,7 @@
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(totals));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateData));
       } catch (e) {}
     }
 
@@ -514,10 +465,18 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
+
         SIZES.forEach(size => {
           CATEGORIES.forEach(cat => {
-            const val = Number(parsed?.[size]?.[cat.key]);
-            totals[size][cat.key] = Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0;
+            const val = Number(parsed?.sizes?.[size]?.[cat.key]);
+            stateData.sizes[size][cat.key] = Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0;
+          });
+        });
+
+        PALLET_ROWS.forEach(row => {
+          CATEGORIES.forEach(cat => {
+            const val = Number(parsed?.pallets?.[row.key]?.[cat.key]);
+            stateData.pallets[row.key][cat.key] = Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0;
           });
         });
       } catch (e) {}
@@ -529,8 +488,55 @@
       } catch (e) {}
     });
 
+    function createInputCell(idPrefix, onAdd, isPallet = false) {
+      const td = document.createElement("td");
+      td.className = isPallet ? "pallet-data-cell" : "data-cell";
+
+      const stack = document.createElement("div");
+      stack.className = "cell-stack";
+
+      const totalDiv = document.createElement("div");
+      totalDiv.className = "total-display";
+      totalDiv.id = `total-${idPrefix}`;
+      totalDiv.textContent = "0";
+
+      const inputRow = document.createElement("div");
+      inputRow.className = "input-row";
+
+      const numInput = document.createElement("input");
+      numInput.type = "number";
+      numInput.min = "0";
+      numInput.step = "1";
+      numInput.inputMode = "numeric";
+      numInput.className = "qty-input";
+      numInput.id = `input-${idPrefix}`;
+      numInput.placeholder = "0";
+
+      numInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          onAdd(numInput);
+        }
+      });
+
+      const plusBtn = document.createElement("button");
+      plusBtn.type = "button";
+      plusBtn.className = "plus-btn";
+      plusBtn.textContent = "+";
+      plusBtn.addEventListener("click", () => onAdd(numInput));
+
+      inputRow.appendChild(numInput);
+      inputRow.appendChild(plusBtn);
+
+      stack.appendChild(totalDiv);
+      stack.appendChild(inputRow);
+      td.appendChild(stack);
+      return td;
+    }
+
     function buildTable() {
       inventoryBody.innerHTML = "";
+
       SIZES.forEach(size => {
         const tr = document.createElement("tr");
 
@@ -540,26 +546,27 @@
         tr.appendChild(sizeTd);
 
         CATEGORIES.forEach(cat => {
-          const td = document.createElement("td");
-          td.className = "data-cell";
+          const td = createInputCell(`size-${size}-${cat.key}`, (numInput) => {
+            addAmount(stateData.sizes[size], cat.key, `${size}L - ${cat.label}`, numInput);
+          }, false);
+          tr.appendChild(td);
+        });
 
-          const stack = document.createElement("div");
-          stack.className = "cell-stack";
+        inventoryBody.appendChild(tr);
+      });
 
-          const totalDiv = document.createElement("div");
-          totalDiv.className = "total-display";
-          totalDiv.id = `total-${size}-${cat.key}`;
-          totalDiv.textContent = "0";
+      PALLET_ROWS.forEach(row => {
+        const tr = document.createElement("tr");
 
-          const plusBtn = document.createElement("button");
-          plusBtn.type = "button";
-          plusBtn.className = "single-plus-btn";
-          plusBtn.textContent = "+";
-          plusBtn.addEventListener("click", () => incrementCell(size, cat));
+        const labelTd = document.createElement("td");
+        labelTd.className = "pallet-label-cell";
+        labelTd.textContent = row.label;
+        tr.appendChild(labelTd);
 
-          stack.appendChild(totalDiv);
-          stack.appendChild(plusBtn);
-          td.appendChild(stack);
+        CATEGORIES.forEach(cat => {
+          const td = createInputCell(`pallet-${row.key}-${cat.key}`, (numInput) => {
+            addAmount(stateData.pallets[row.key], cat.key, `${row.label} - ${cat.label}`, numInput);
+          }, true);
           tr.appendChild(td);
         });
 
@@ -567,22 +574,27 @@
       });
     }
 
-    function incrementCell(size, cat) {
-      totals[size][cat.key] = (totals[size][cat.key] || 0) + 1;
+    function addAmount(targetObj, catKey, labelText, inputEl) {
+      const rawVal = parseInt(inputEl.value, 10);
+      const addVal = Number.isFinite(rawVal) && rawVal > 0 ? rawVal : 1;
+
+      targetObj[catKey] = (targetObj[catKey] || 0) + addVal;
+      inputEl.value = "";
       renderAll();
       saveState();
-      statusText.textContent = `+1: ${size}L (${cat.label}) -> ${totals[size][cat.key]}`;
+      statusText.textContent = `+${addVal} (${labelText}) -> ${targetObj[catKey]}`;
     }
 
     function resetAll() {
       const ok = confirm("Alle Werte und Namen wirklich auf 0 zurücksetzen?");
       if (!ok) return;
 
-      totals = createEmptyGrid();
+      stateData = createEmptyData();
       userNameInput.value = "";
       try {
         localStorage.removeItem(NAME_STORAGE_KEY);
       } catch (e) {}
+      document.querySelectorAll(".qty-input").forEach(inp => { inp.value = ""; });
       renderAll();
       saveState();
       statusText.textContent = "Alles zurückgesetzt";
@@ -593,9 +605,18 @@
 
       SIZES.forEach(size => {
         CATEGORIES.forEach(cat => {
-          const totalEl = document.getElementById(`total-${size}-${cat.key}`);
-          const val = totals[size][cat.key] || 0;
-          totalEl.textContent = String(val);
+          const el = document.getElementById(`total-size-${size}-${cat.key}`);
+          const val = stateData.sizes[size][cat.key] || 0;
+          el.textContent = String(val);
+          grandTotal += val;
+        });
+      });
+
+      PALLET_ROWS.forEach(row => {
+        CATEGORIES.forEach(cat => {
+          const el = document.getElementById(`total-pallet-${row.key}-${cat.key}`);
+          const val = stateData.pallets[row.key][cat.key] || 0;
+          el.textContent = String(val);
           grandTotal += val;
         });
       });
@@ -625,41 +646,47 @@
         const sizeParts = [];
 
         SIZES.forEach(size => {
-          const val = totals[size][cat.key] || 0;
+          const val = stateData.sizes[size][cat.key] || 0;
           catSum += val;
           grandTotal += val;
           sizeParts.push(`${size}L: ${val}`);
         });
 
+        const palletParts = [];
+        PALLET_ROWS.forEach(row => {
+          const val = stateData.pallets[row.key][cat.key] || 0;
+          catSum += val;
+          grandTotal += val;
+          palletParts.push(`${row.label}: ${val}`);
+        });
+
         lines.push(`${cat.label} (Gesamt: ${catSum})`);
         lines.push(`  ${sizeParts.join(" | ")}`);
+        lines.push(`  ${palletParts.join(" | ")}`);
       });
 
       lines.push("----------------------------------------");
-      lines.push(`GESAMTSUMME ALLE BOXEN: ${grandTotal}`);
+      lines.push(`GESAMTSUMME: ${grandTotal}`);
 
       return lines.join("\n");
     }
 
-    async function captureTableImageBlob() {
-      const captureArea = document.getElementById("captureArea");
-      const canvas = await html2canvas(captureArea, {
-        backgroundColor: "#0d0d0f",
-        scale: 2,
-        useCORS: true
-      });
-
-      return new Promise((resolve) => {
-        canvas.toBlob((blob) => resolve(blob), "image/png");
-      });
-    }
-
-    async function downloadReportImage() {
+    async function saveScreenshot() {
       try {
-        statusText.textContent = "Bild wird erstellt...";
-        const blob = await captureTableImageBlob();
+        statusText.textContent = "Screenshot wird gespeichert...";
+        const captureArea = document.getElementById("captureArea");
+        const canvas = await html2canvas(captureArea, {
+          backgroundColor: "#0d0d0f",
+          scale: 2,
+          useCORS: true
+        });
+
+        const blob = await new Promise((resolve) => {
+          canvas.toBlob((b) => resolve(b), "image/png");
+        });
+
         if (!blob) {
-          statusText.textContent = "Fehler beim Erstellen des Bildes";
+          statusText.textContent = "Fehler beim Speichern des Bildes";
           return;
         }
 
@@ -679,70 +706,23 @@
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
 
-        statusText.textContent = "PNG-Bild gespeichert";
+        statusText.textContent = "Screenshot gespeichert";
       } catch (err) {
-        statusText.textContent = "Bild-Export fehlgeschlagen";
-      }
-    }
-
-    async function openReport() {
-      lastReportText = generateReportText();
-      reportTextarea.value = lastReportText;
-      reportModalBackdrop.classList.add("open");
-
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(lastReportText);
-          statusText.textContent = "Bericht erstellt & kopiert";
-        } else {
-          statusText.textContent = "Bericht erstellt";
-        }
-      } catch (e) {
-        statusText.textContent = "Bericht erstellt";
-      }
-
-      await downloadReportImage();
-    }
-
-    function closeReportModal() {
-      reportModalBackdrop.classList.remove("open");
-    }
-
-    async function copyReportOnly() {
-      const txt = reportTextarea.value || generateReportText();
-      try {
-        await navigator.clipboard.writeText(txt);
-        statusText.textContent = "Bericht in Zwischenablage kopiert";
-      } catch (e) {
-        reportTextarea.select();
-        document.execCommand("copy");
-        statusText.textContent = "Bericht kopiert";
+        statusText.textContent = "Screenshot fehlgeschlagen";
       }
     }
 
     function sendToWhatsApp() {
       const txt = generateReportText();
-      lastReportText = txt;
       const encoded = encodeURIComponent(txt);
       const waUrl = `https://wa.me/?text=${encoded}`;
       window.open(waUrl, "_blank", "noopener,noreferrer");
       statusText.textContent = "WhatsApp geöffnet";
     }
 
-    document.getElementById("reportBtn").addEventListener("click", openReport);
+    document.getElementById("shotBtn").addEventListener("click", saveScreenshot);
     document.getElementById("whatsappBtn").addEventListener("click", sendToWhatsApp);
     document.getElementById("resetBtn").addEventListener("click", resetAll);
-
-    document.getElementById("closeModalBtn").addEventListener("click", closeReportModal);
-    document.getElementById("closeModalBtn2").addEventListener("click", closeReportModal);
-    document.getElementById("copyReportBtn").addEventListener("click", copyReportOnly);
-    document.getElementById("downloadImgBtn").addEventListener("click", downloadReportImage);
-
-    reportModalBackdrop.addEventListener("click", (e) => {
-      if (e.target === reportModalBackdrop) {
-        closeReportModal();
-      }
-    });
 
     buildTable();
     loadState();
