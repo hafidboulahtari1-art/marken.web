@@ -29,6 +29,8 @@
       --amber-hover: #b45309;
       --whatsapp: #22c55e;
       --whatsapp-hover: #16a34a;
+      --val-zero: #ef4444;
+      --val-active: #facc15;
     }
 
     * {
@@ -161,8 +163,8 @@
       letter-spacing: 0.2px;
     }
 
-    .col-size { width: 16%; }
-    .col-cat  { width: 21%; }
+    .col-size { width: 17%; }
+    .col-cat  { width: 20.75%; }
 
     .th-size  { background: #9a3412; }
     .th-credo { background: #15803d; }
@@ -174,38 +176,41 @@
     tbody tr:nth-child(even) { background: var(--row-alt); }
 
     .size-cell {
-      height: 78px;
+      height: 82px;
       font-weight: bold;
-      font-size: 14px;
-      line-height: 1.25;
+      font-size: 20px;
+      line-height: 1.15;
       color: #f59e0b;
       background: #14171d;
+      padding: 0 4px;
     }
 
     .size-sub {
       display: block;
-      font-size: 12px;
+      font-size: 14px;
+      font-weight: bold;
       color: #cbd5e1;
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .pallet-label-cell {
-      height: 66px;
+      height: 70px;
       font-weight: bold;
-      font-size: 13px;
+      font-size: 15px;
+      line-height: 1.2;
       color: #fde68a;
       background: #171b24;
-      padding: 0 6px;
+      padding: 0 5px;
     }
 
     .data-cell, .pallet-data-cell {
       position: relative;
-      height: 78px;
+      height: 82px;
       padding: 4px 6px;
     }
 
     .pallet-data-cell {
-      height: 66px;
+      height: 70px;
     }
 
     .cell-stack {
@@ -219,12 +224,19 @@
     .total-display {
       height: 30px;
       line-height: 30px;
-      font-size: 17px;
+      font-size: 18px;
       font-weight: bold;
-      color: #ffffff;
       background: rgba(255, 255, 255, 0.04);
       border-radius: 3px;
       cursor: pointer;
+    }
+
+    .total-display.is-zero {
+      color: var(--val-zero);
+    }
+
+    .total-display.is-active {
+      color: var(--val-active);
     }
 
     .input-row {
@@ -393,11 +405,12 @@
       .capture-area { padding: 4px; }
       .logo-box { height: 130px; }
       thead th { font-size: 10.5px; height: 30px; }
-      .size-cell, .data-cell { height: 74px; }
-      .pallet-label-cell, .pallet-data-cell { height: 64px; }
-      .size-cell { font-size: 12px; }
-      .size-sub { font-size: 10px; }
-      .total-display { font-size: 15px; height: 28px; line-height: 28px; }
+      .size-cell, .data-cell { height: 76px; }
+      .pallet-label-cell, .pallet-data-cell { height: 66px; }
+      .size-cell { font-size: 16px; }
+      .size-sub { font-size: 11px; }
+      .pallet-label-cell { font-size: 12px; }
+      .total-display { font-size: 16px; height: 28px; line-height: 28px; }
       .input-row { height: 28px; gap: 3px; }
       .qty-input { height: 28px; font-size: 12px; }
       .plus-btn { width: 28px; height: 28px; font-size: 16px; }
@@ -678,7 +691,7 @@
       stack.className = "cell-stack";
 
       const totalDiv = document.createElement("div");
-      totalDiv.className = "total-display";
+      totalDiv.className = "total-display is-zero";
       totalDiv.id = `total-${cellKey}`;
       totalDiv.textContent = "0";
 
@@ -831,6 +844,16 @@
       statusText.textContent = "Alles zurückgesetzt";
     }
 
+    function applyValueStyle(el, val) {
+      el.textContent = String(val);
+      el.classList.remove("is-zero", "is-active");
+      if (val >= 1) {
+        el.classList.add("is-active");
+      } else {
+        el.classList.add("is-zero");
+      }
+    }
+
     function renderAll() {
       let grandTotal = 0;
 
@@ -839,7 +862,7 @@
           const cellKey = `size-${size}-${cat.key}`;
           const el = document.getElementById(`total-${cellKey}`);
           const val = stateData.sizes[size][cat.key] || 0;
-          el.textContent = String(val);
+          applyValueStyle(el, val);
           grandTotal += val;
         });
       });
@@ -849,7 +872,7 @@
           const cellKey = `pallet-${row.key}-${cat.key}`;
           const el = document.getElementById(`total-${cellKey}`);
           const val = stateData.pallets[row.key][cat.key] || 0;
-          el.textContent = String(val);
+          applyValueStyle(el, val);
           grandTotal += val;
         });
       });
