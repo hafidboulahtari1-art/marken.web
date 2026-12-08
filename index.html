@@ -880,53 +880,6 @@
       grandTotalSummary.textContent = `Gesamt: ${grandTotal}`;
     }
 
-    function generateReportText() {
-      const now = new Date();
-      const dd = String(now.getDate()).padStart(2, "0");
-      const mm = String(now.getMonth() + 1).padStart(2, "0");
-      const yyyy = now.getFullYear();
-      const hh = String(now.getHours()).padStart(2, "0");
-      const min = String(now.getMinutes()).padStart(2, "0");
-      const workerName = userNameInput.value.trim() || "-";
-
-      const lines = [];
-      lines.push("MARKEN INVENTUR BERICHT");
-      lines.push(`Name: ${workerName}`);
-      lines.push(`Datum: ${dd}.${mm}.${yyyy} | ${hh}:${min}`);
-      lines.push("----------------------------------------");
-
-      let grandTotal = 0;
-
-      CATEGORIES.forEach(cat => {
-        let catSum = 0;
-        const sizeParts = [];
-
-        SIZES.forEach(size => {
-          const val = stateData.sizes[size][cat.key] || 0;
-          catSum += val;
-          grandTotal += val;
-          sizeParts.push(`${size}L: ${val}`);
-        });
-
-        const palletParts = [];
-        PALLET_ROWS.forEach(row => {
-          const val = stateData.pallets[row.key][cat.key] || 0;
-          catSum += val;
-          grandTotal += val;
-          palletParts.push(`${row.label}: ${val}`);
-        });
-
-        lines.push(`${cat.label} (Gesamt: ${catSum})`);
-        lines.push(`  ${sizeParts.join(" | ")}`);
-        lines.push(`  ${palletParts.join(" | ")}`);
-      });
-
-      lines.push("----------------------------------------");
-      lines.push(`GESAMTSUMME: ${grandTotal}`);
-
-      return lines.join("\n");
-    }
-
     async function saveScreenshot() {
       try {
         closeAllCellMenus();
@@ -970,10 +923,7 @@
     }
 
     function sendToWhatsApp() {
-      const txt = generateReportText();
-      const encoded = encodeURIComponent(txt);
-      const waUrl = `https://wa.me/?text=${encoded}`;
-      window.open(waUrl, "_blank", "noopener,noreferrer");
+      window.open("https://wa.me/", "_blank", "noopener,noreferrer");
       statusText.textContent = "WhatsApp geöffnet";
     }
 
