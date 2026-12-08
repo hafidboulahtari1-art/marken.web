@@ -577,44 +577,68 @@
       }
     }
 
-    function attachLongPress(element, cellKey) {
+    function attachLongPress(cellElement, cellKey) {
       let pressTimer = null;
       let longPressTriggered = false;
+      let startX = 0;
+      let startY = 0;
+
+      const getPoint = (e) => {
+        if (e.touches && e.touches.length > 0) {
+          return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+        return { x: e.clientX || 0, y: e.clientY || 0 };
+      };
 
       const startPress = (e) => {
-        if (e.target.tagName === "INPUT" || e.target.tagName === "BUTTON") return;
+        if (e.target.closest("button") || e.target.closest(".cell-menu")) return;
+        const pt = getPoint(e);
+        startX = pt.x;
+        startY = pt.y;
         longPressTriggered = false;
         clearTimeout(pressTimer);
         pressTimer = setTimeout(() => {
           longPressTriggered = true;
           openCellMenu(cellKey);
-        }, 500);
+        }, 480);
+      };
+
+      const movePress = (e) => {
+        if (!pressTimer) return;
+        const pt = getPoint(e);
+        if (Math.abs(pt.x - startX) > 10 || Math.abs(pt.y - startY) > 10) {
+          clearTimeout(pressTimer);
+          pressTimer = null;
+        }
       };
 
       const cancelPress = () => {
         clearTimeout(pressTimer);
+        pressTimer = null;
       };
 
-      element.addEventListener("mousedown", startPress);
-      element.addEventListener("mouseup", cancelPress);
-      element.addEventListener("mouseleave", cancelPress);
+      cellElement.addEventListener("mousedown", startPress);
+      cellElement.addEventListener("mousemove", movePress);
+      cellElement.addEventListener("mouseup", cancelPress);
 
-      element.addEventListener("touchstart", startPress, { passive: true });
-      element.addEventListener("touchend", cancelPress);
-      element.addEventListener("touchcancel", cancelPress);
+      cellElement.addEventListener("touchstart", startPress, { passive: true });
+      cellElement.addEventListener("touchmove", movePress, { passive: true });
+      cellElement.addEventListener("touchend", cancelPress);
+      cellElement.addEventListener("touchcancel", cancelPress);
 
-      element.addEventListener("contextmenu", (e) => {
+      cellElement.addEventListener("contextmenu", (e) => {
+        if (e.target.closest(".cell-menu")) return;
         e.preventDefault();
         openCellMenu(cellKey);
       });
 
-      element.addEventListener("click", (e) => {
+      cellElement.addEventListener("click", (e) => {
         if (longPressTriggered) {
           e.preventDefault();
           e.stopPropagation();
           longPressTriggered = false;
         }
-      });
+      }, true);
     }
 
     function undoLastInCell(targetObj, catKey, cellKey, labelText) {
