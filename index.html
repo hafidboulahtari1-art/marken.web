@@ -170,7 +170,7 @@
     tbody tr:nth-child(even) { background: var(--row-alt); }
 
     .size-cell {
-      height: 76px;
+      height: 78px;
       font-weight: bold;
       font-size: 14px;
       line-height: 1.25;
@@ -186,7 +186,7 @@
     }
 
     .pallet-label-cell {
-      height: 62px;
+      height: 66px;
       font-weight: bold;
       font-size: 13px;
       color: #fde68a;
@@ -194,14 +194,14 @@
       padding: 0 6px;
     }
 
-    .pallet-data-cell {
-      height: 62px;
+    .data-cell, .pallet-data-cell {
+      position: relative;
+      height: 78px;
       padding: 4px 6px;
     }
 
-    .data-cell {
-      height: 76px;
-      padding: 4px 6px;
+    .pallet-data-cell {
+      height: 66px;
     }
 
     .cell-stack {
@@ -220,6 +220,7 @@
       color: #ffffff;
       background: rgba(255, 255, 255, 0.04);
       border-radius: 3px;
+      cursor: pointer;
     }
 
     .input-row {
@@ -279,6 +280,62 @@
       transform: scale(0.95);
     }
 
+    /* خانة الأزرار الثلاثة عند الضغط المطوّل على الخلية */
+    .cell-menu {
+      position: absolute;
+      inset: 2px;
+      background: #101318;
+      border: 1.5px solid #f59e0b;
+      border-radius: 4px;
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      padding: 3px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.75);
+    }
+
+    .cell-menu.open {
+      display: flex;
+    }
+
+    .cell-menu-btn {
+      flex: 1;
+      border: none;
+      border-radius: 3px;
+      font-size: 10.5px;
+      font-weight: bold;
+      color: #ffffff;
+      cursor: pointer;
+      padding: 2px 4px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .menu-undo {
+      background: #2563eb;
+    }
+    .menu-undo:hover {
+      background: #1d4ed8;
+    }
+
+    .menu-zero {
+      background: #dc2626;
+    }
+    .menu-zero:hover {
+      background: #b91c1c;
+    }
+
+    .menu-cancel {
+      background: #374151;
+    }
+    .menu-cancel:hover {
+      background: #4b5563;
+    }
+
     .controls-bar {
       margin-top: 10px;
       display: grid;
@@ -300,6 +357,7 @@
       justify-content: center;
       gap: 6px;
       text-decoration: none;
+      white-space: nowrap;
     }
 
     .btn-shot     { background: var(--amber); }
@@ -331,16 +389,18 @@
       body { padding: 6px; }
       .capture-area { padding: 4px; }
       .logo-box { height: 115px; }
-      thead th { font-size: 11px; height: 30px; }
-      .size-cell, .data-cell { height: 72px; }
-      .pallet-label-cell, .pallet-data-cell { height: 60px; }
+      thead th { font-size: 10.5px; height: 30px; }
+      .size-cell, .data-cell { height: 74px; }
+      .pallet-label-cell, .pallet-data-cell { height: 64px; }
       .size-cell { font-size: 12px; }
       .size-sub { font-size: 10px; }
       .total-display { font-size: 15px; height: 28px; line-height: 28px; }
       .input-row { height: 28px; gap: 3px; }
       .qty-input { height: 28px; font-size: 12px; }
       .plus-btn { width: 28px; height: 28px; font-size: 16px; }
-      .controls-bar { grid-template-columns: 1fr; }
+      .cell-menu-btn { font-size: 9.5px; }
+      .controls-bar { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      .main-btn { font-size: 11px; height: 40px; padding: 0 4px; }
     }
   </style>
 </head>
@@ -410,27 +470,34 @@
       { key: "s22",   label: "T'cs-S22" }
     ];
 
-    const STORAGE_KEY = "marken_inventur_state_v3";
+    const STORAGE_KEY = "marken_inventur_state_v4";
     const NAME_STORAGE_KEY = "marken_inventur_name_v1";
 
     function createEmptyData() {
-      const data = { sizes: {}, pallets: {} };
+      const data = {
+        sizes: {},
+        pallets: {},
+        logs: {}
+      };
       SIZES.forEach(size => {
         data.sizes[size] = {};
         CATEGORIES.forEach(cat => {
           data.sizes[size][cat.key] = 0;
+          data.logs[`size-${size}-${cat.key}`] = [];
         });
       });
       PALLET_ROWS.forEach(row => {
         data.pallets[row.key] = {};
         CATEGORIES.forEach(cat => {
           data.pallets[row.key][cat.key] = 0;
+          data.logs[`pallet-${row.key}-${cat.key}`] = [];
         });
       });
       return data;
     }
 
     let stateData = createEmptyData();
+    let activeMenuId = null;
 
     const inventoryBody = document.getElementById("inventoryBody");
     const statusText = document.getElementById("statusText");
@@ -470,6 +537,10 @@
           CATEGORIES.forEach(cat => {
             const val = Number(parsed?.sizes?.[size]?.[cat.key]);
             stateData.sizes[size][cat.key] = Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0;
+            const logKey = `size-${size}-${cat.key}`;
+            stateData.logs[logKey] = Array.isArray(parsed?.logs?.[logKey])
+              ? parsed.logs[logKey].map(n => Number(n)).filter(n => Number.isFinite(n) && n > 0)
+              : [];
           });
         });
 
@@ -477,6 +548,10 @@
           CATEGORIES.forEach(cat => {
             const val = Number(parsed?.pallets?.[row.key]?.[cat.key]);
             stateData.pallets[row.key][cat.key] = Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0;
+            const logKey = `pallet-${row.key}-${cat.key}`;
+            stateData.logs[logKey] = Array.isArray(parsed?.logs?.[logKey])
+              ? parsed.logs[logKey].map(n => Number(n)).filter(n => Number.isFinite(n) && n > 0)
+              : [];
           });
         });
       } catch (e) {}
@@ -488,16 +563,96 @@
       } catch (e) {}
     });
 
-    function createInputCell(idPrefix, onAdd, isPallet = false) {
+    function closeAllCellMenus() {
+      document.querySelectorAll(".cell-menu.open").forEach(m => m.classList.remove("open"));
+      activeMenuId = null;
+    }
+
+    function openCellMenu(cellKey) {
+      closeAllCellMenus();
+      const menu = document.getElementById(`menu-${cellKey}`);
+      if (menu) {
+        menu.classList.add("open");
+        activeMenuId = cellKey;
+      }
+    }
+
+    function attachLongPress(element, cellKey) {
+      let pressTimer = null;
+      let longPressTriggered = false;
+
+      const startPress = (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "BUTTON") return;
+        longPressTriggered = false;
+        clearTimeout(pressTimer);
+        pressTimer = setTimeout(() => {
+          longPressTriggered = true;
+          openCellMenu(cellKey);
+        }, 500);
+      };
+
+      const cancelPress = () => {
+        clearTimeout(pressTimer);
+      };
+
+      element.addEventListener("mousedown", startPress);
+      element.addEventListener("mouseup", cancelPress);
+      element.addEventListener("mouseleave", cancelPress);
+
+      element.addEventListener("touchstart", startPress, { passive: true });
+      element.addEventListener("touchend", cancelPress);
+      element.addEventListener("touchcancel", cancelPress);
+
+      element.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        openCellMenu(cellKey);
+      });
+
+      element.addEventListener("click", (e) => {
+        if (longPressTriggered) {
+          e.preventDefault();
+          e.stopPropagation();
+          longPressTriggered = false;
+        }
+      });
+    }
+
+    function undoLastInCell(targetObj, catKey, cellKey, labelText) {
+      const logArr = stateData.logs[cellKey] || [];
+      if (logArr.length === 0) {
+        statusText.textContent = `Kein letzter Wert zum Löschen (${labelText})`;
+        closeAllCellMenus();
+        return;
+      }
+      const lastAdded = logArr.pop();
+      targetObj[catKey] = Math.max(0, (targetObj[catKey] || 0) - lastAdded);
+      renderAll();
+      saveState();
+      closeAllCellMenus();
+      statusText.textContent = `Letzter Wert (-${lastAdded}) gelöscht (${labelText})`;
+    }
+
+    function zeroCell(targetObj, catKey, cellKey, labelText) {
+      targetObj[catKey] = 0;
+      stateData.logs[cellKey] = [];
+      renderAll();
+      saveState();
+      closeAllCellMenus();
+      statusText.textContent = `Auf 0 gesetzt (${labelText})`;
+    }
+
+    function createInputCell(cellKey, targetObj, cat, rowLabel, isPallet = false) {
+      const labelText = `${rowLabel} - ${cat.label}`;
       const td = document.createElement("td");
       td.className = isPallet ? "pallet-data-cell" : "data-cell";
+      td.id = `cell-${cellKey}`;
 
       const stack = document.createElement("div");
       stack.className = "cell-stack";
 
       const totalDiv = document.createElement("div");
       totalDiv.className = "total-display";
-      totalDiv.id = `total-${idPrefix}`;
+      totalDiv.id = `total-${cellKey}`;
       totalDiv.textContent = "0";
 
       const inputRow = document.createElement("div");
@@ -505,17 +660,21 @@
 
       const numInput = document.createElement("input");
       numInput.type = "number";
-      numInput.min = "0";
+      numInput.min = "1";
       numInput.step = "1";
       numInput.inputMode = "numeric";
       numInput.className = "qty-input";
-      numInput.id = `input-${idPrefix}`;
+      numInput.id = `input-${cellKey}`;
       numInput.placeholder = "0";
+
+      const doAdd = () => {
+        addAmount(targetObj, cat.key, cellKey, labelText, numInput);
+      };
 
       numInput.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           e.preventDefault();
-          onAdd(numInput);
+          doAdd();
         }
       });
 
@@ -523,7 +682,10 @@
       plusBtn.type = "button";
       plusBtn.className = "plus-btn";
       plusBtn.textContent = "+";
-      plusBtn.addEventListener("click", () => onAdd(numInput));
+      plusBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        doAdd();
+      });
 
       inputRow.appendChild(numInput);
       inputRow.appendChild(plusBtn);
@@ -531,6 +693,45 @@
       stack.appendChild(totalDiv);
       stack.appendChild(inputRow);
       td.appendChild(stack);
+
+      /* قائمة الأزرار الثلاثة عند الضغط المطوّل */
+      const menuDiv = document.createElement("div");
+      menuDiv.className = "cell-menu";
+      menuDiv.id = `menu-${cellKey}`;
+
+      const undoBtn = document.createElement("button");
+      undoBtn.type = "button";
+      undoBtn.className = "cell-menu-btn menu-undo";
+      undoBtn.textContent = "Letzten löschen";
+      undoBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        undoLastInCell(targetObj, cat.key, cellKey, labelText);
+      });
+
+      const zeroBtn = document.createElement("button");
+      zeroBtn.type = "button";
+      zeroBtn.className = "cell-menu-btn menu-zero";
+      zeroBtn.textContent = "Auf 0 setzen";
+      zeroBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        zeroCell(targetObj, cat.key, cellKey, labelText);
+      });
+
+      const cancelBtn = document.createElement("button");
+      cancelBtn.type = "button";
+      cancelBtn.className = "cell-menu-btn menu-cancel";
+      cancelBtn.textContent = "Abbrechen";
+      cancelBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeAllCellMenus();
+      });
+
+      menuDiv.appendChild(undoBtn);
+      menuDiv.appendChild(zeroBtn);
+      menuDiv.appendChild(cancelBtn);
+      td.appendChild(menuDiv);
+
+      attachLongPress(td, cellKey);
       return td;
     }
 
@@ -546,9 +747,8 @@
         tr.appendChild(sizeTd);
 
         CATEGORIES.forEach(cat => {
-          const td = createInputCell(`size-${size}-${cat.key}`, (numInput) => {
-            addAmount(stateData.sizes[size], cat.key, `${size}L - ${cat.label}`, numInput);
-          }, false);
+          const cellKey = `size-${size}-${cat.key}`;
+          const td = createInputCell(cellKey, stateData.sizes[size], cat, `${size}L`, false);
           tr.appendChild(td);
         });
 
@@ -564,9 +764,8 @@
         tr.appendChild(labelTd);
 
         CATEGORIES.forEach(cat => {
-          const td = createInputCell(`pallet-${row.key}-${cat.key}`, (numInput) => {
-            addAmount(stateData.pallets[row.key], cat.key, `${row.label} - ${cat.label}`, numInput);
-          }, true);
+          const cellKey = `pallet-${row.key}-${cat.key}`;
+          const td = createInputCell(cellKey, stateData.pallets[row.key], cat, row.label, true);
           tr.appendChild(td);
         });
 
@@ -574,11 +773,16 @@
       });
     }
 
-    function addAmount(targetObj, catKey, labelText, inputEl) {
+    function addAmount(targetObj, catKey, cellKey, labelText, inputEl) {
       const rawVal = parseInt(inputEl.value, 10);
       const addVal = Number.isFinite(rawVal) && rawVal > 0 ? rawVal : 1;
 
       targetObj[catKey] = (targetObj[catKey] || 0) + addVal;
+      if (!Array.isArray(stateData.logs[cellKey])) {
+        stateData.logs[cellKey] = [];
+      }
+      stateData.logs[cellKey].push(addVal);
+
       inputEl.value = "";
       renderAll();
       saveState();
@@ -589,6 +793,7 @@
       const ok = confirm("Alle Werte und Namen wirklich auf 0 zurücksetzen?");
       if (!ok) return;
 
+      closeAllCellMenus();
       stateData = createEmptyData();
       userNameInput.value = "";
       try {
@@ -605,7 +810,8 @@
 
       SIZES.forEach(size => {
         CATEGORIES.forEach(cat => {
-          const el = document.getElementById(`total-size-${size}-${cat.key}`);
+          const cellKey = `size-${size}-${cat.key}`;
+          const el = document.getElementById(`total-${cellKey}`);
           const val = stateData.sizes[size][cat.key] || 0;
           el.textContent = String(val);
           grandTotal += val;
@@ -614,7 +820,8 @@
 
       PALLET_ROWS.forEach(row => {
         CATEGORIES.forEach(cat => {
-          const el = document.getElementById(`total-pallet-${row.key}-${cat.key}`);
+          const cellKey = `pallet-${row.key}-${cat.key}`;
+          const el = document.getElementById(`total-${cellKey}`);
           const val = stateData.pallets[row.key][cat.key] || 0;
           el.textContent = String(val);
           grandTotal += val;
@@ -673,6 +880,7 @@
 
     async function saveScreenshot() {
       try {
+        closeAllCellMenus();
         statusText.textContent = "Screenshot wird gespeichert...";
         const captureArea = document.getElementById("captureArea");
         const canvas = await html2canvas(captureArea, {
@@ -723,6 +931,12 @@
     document.getElementById("shotBtn").addEventListener("click", saveScreenshot);
     document.getElementById("whatsappBtn").addEventListener("click", sendToWhatsApp);
     document.getElementById("resetBtn").addEventListener("click", resetAll);
+
+    document.addEventListener("click", (e) => {
+      if (activeMenuId && !e.target.closest(".cell-menu")) {
+        closeAllCellMenus();
+      }
+    });
 
     buildTable();
     loadState();
