@@ -7,14 +7,14 @@
 
   <!-- PWA Settings & Icons -->
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./marken_logo.png?v=8" />
-  <link rel="shortcut icon" href="./marken_logo.png?v=8" />
+  <link rel="icon" type="image/png" href="./marken_logo.png?v=9" />
+  <link rel="shortcut icon" href="./marken_logo.png?v=9" />
   <meta name="theme-color" content="#0d0d0f" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Marken Inventur" />
-  <link rel="apple-touch-icon" href="./marken_logo.png?v=8" />
+  <link rel="apple-touch-icon" href="./marken_logo.png?v=9" />
 
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
@@ -35,8 +35,13 @@
       --reset-red: #dc2626;
       --reset-red-hover: #b91c1c;
       --val-zero: #ef4444;
-      --val-active: #22c55e;
       --col-title-color: #ffffff;
+
+      /* ألوان الأعداد (ابتداءً من 1) لكل عمود */
+      --active-credo: #4ade80; /* أخضر ناصح */
+      --active-s4:    #60a5fa; /* أزرق ناصح */
+      --active-20m:   #d1d5db; /* رمادي ناصح */
+      --active-s22:   #fb7185; /* أحمر ناصح مختلف عن الداكن */
     }
 
     * {
@@ -126,8 +131,8 @@
       padding: 0;
     }
 
-    .col-size { width: 17.5%; }
-    .col-cat  { width: 20.625%; }
+    .col-size { width: 18%; }
+    .col-cat  { width: 20.5%; }
 
     .name-row th,
     .name-row td {
@@ -179,12 +184,12 @@
     tbody tr:nth-child(odd)  { background: var(--panel); }
     tbody tr:nth-child(even) { background: var(--row-alt); }
 
-    /* تكبير العناوين العمودية وتلوينها باللون الأبيض */
+    /* تكبير العناوين العمودية باللون الأبيض */
     .size-cell {
-      height: 82px;
+      height: 84px;
       font-weight: bold;
-      font-size: 23px;
-      line-height: 1.15;
+      font-size: 25px;
+      line-height: 1.12;
       color: var(--col-title-color);
       background: #14171d;
       padding: 0 4px;
@@ -192,17 +197,17 @@
 
     .size-sub {
       display: block;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: bold;
       color: var(--col-title-color);
       margin-top: 3px;
     }
 
     .pallet-label-cell {
-      height: 72px;
+      height: 74px;
       font-weight: bold;
-      font-size: 16px;
-      line-height: 1.2;
+      font-size: 17px;
+      line-height: 1.18;
       color: var(--col-title-color);
       background: #171b24;
       padding: 0 5px;
@@ -210,12 +215,12 @@
 
     .data-cell, .pallet-data-cell {
       position: relative;
-      height: 82px;
+      height: 84px;
       padding: 4px 6px;
     }
 
     .pallet-data-cell {
-      height: 72px;
+      height: 74px;
     }
 
     .cell-stack {
@@ -240,8 +245,20 @@
       color: var(--val-zero);
     }
 
-    .total-display.is-active {
-      color: var(--val-active);
+    .total-display.is-active.cat-credo {
+      color: var(--active-credo);
+    }
+
+    .total-display.is-active.cat-s4 {
+      color: var(--active-s4);
+    }
+
+    .total-display.is-active.cat-20m {
+      color: var(--active-20m);
+    }
+
+    .total-display.is-active.cat-s22 {
+      color: var(--active-s22);
     }
 
     .input-row {
@@ -301,7 +318,7 @@
       transform: scale(0.95);
     }
 
-    /* تكبير خانة الأزرار الثلاثة عند الضغط المطوّل */
+    /* خانة الأزرار الثلاثة المكبرة عند الضغط المطوّل */
     .cell-menu {
       position: fixed;
       left: 50%;
@@ -418,7 +435,6 @@
       flex-wrap: wrap;
     }
 
-    /* نافذة تأكيد المسح الكلي بدون إظهار الرابط */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -495,13 +511,13 @@
       .date-box { font-size: 11px; padding: 4px 8px; }
       .name-row th, .name-row td { height: 32px; padding: 2px 3px; }
       .name-header-cell { font-size: 11px; }
-      .col-name-input { height: 26px; font-size: 10.5px; padding: 0 3px; }
+      .col-name-input { height: 26px; font-size: 11px; padding: 0 3px; }
       thead th.cat-head { font-size: 10.5px; height: 29px; }
-      .size-cell, .data-cell { height: 74px; }
-      .pallet-label-cell, .pallet-data-cell { height: 64px; }
-      .size-cell { font-size: 18px; }
-      .size-sub { font-size: 12px; }
-      .pallet-label-cell { font-size: 13px; }
+      .size-cell, .data-cell { height: 76px; }
+      .pallet-label-cell, .pallet-data-cell { height: 66px; }
+      .size-cell { font-size: 20px; }
+      .size-sub { font-size: 13px; }
+      .pallet-label-cell { font-size: 14px; }
       .total-display { font-size: 16px; height: 27px; line-height: 27px; }
       .input-row { height: 28px; gap: 3px; }
       .qty-input { height: 28px; font-size: 11.5px; }
@@ -517,7 +533,7 @@
   <div class="app-wrap">
     <div id="captureArea" class="capture-area">
       <div class="logo-box">
-        <img id="brandLogo" src="./marken_logo.png?v=8" alt="Marken Logo" />
+        <img id="brandLogo" src="./marken_logo.png?v=9" alt="Marken Logo" />
       </div>
 
       <div class="center-datetime-bar">
@@ -528,10 +544,10 @@
         <thead>
           <tr class="name-row">
             <th class="col-size name-header-cell">Name</th>
-            <td class="col-cat"><input type="text" id="colName-credo" class="col-name-input" placeholder="Name..." autocomplete="off" /></td>
-            <td class="col-cat"><input type="text" id="colName-s4"    class="col-name-input" placeholder="Name..." autocomplete="off" /></td>
-            <td class="col-cat"><input type="text" id="colName-20m"   class="col-name-input" placeholder="Name..." autocomplete="off" /></td>
-            <td class="col-cat"><input type="text" id="colName-s22"   class="col-name-input" placeholder="Name..." autocomplete="off" /></td>
+            <td class="col-cat"><input type="text" id="colName-credo" class="col-name-input" autocomplete="off" /></td>
+            <td class="col-cat"><input type="text" id="colName-s4"    class="col-name-input" autocomplete="off" /></td>
+            <td class="col-cat"><input type="text" id="colName-20m"   class="col-name-input" autocomplete="off" /></td>
+            <td class="col-cat"><input type="text" id="colName-s22"   class="col-name-input" autocomplete="off" /></td>
           </tr>
           <tr>
             <th class="col-size cat-head th-size">Size</th>
@@ -588,8 +604,8 @@
       { key: "s22",   label: "T'cs-S22" }
     ];
 
-    const STORAGE_KEY = "marken_inventur_state_v6";
-    const COL_NAMES_KEY = "marken_inventur_col_names_v2";
+    const STORAGE_KEY = "marken_inventur_state_v7";
+    const COL_NAMES_KEY = "marken_inventur_col_names_v3";
 
     function createEmptyData() {
       const data = {
@@ -820,7 +836,7 @@
       stack.className = "cell-stack";
 
       const totalDiv = document.createElement("div");
-      totalDiv.className = "total-display is-zero";
+      totalDiv.className = `total-display is-zero cat-${cat.key}`;
       totalDiv.id = `total-${cellKey}`;
       totalDiv.textContent = "0";
 
