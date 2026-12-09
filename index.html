@@ -7,14 +7,14 @@
 
   <!-- PWA Settings & Icons -->
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./marken_logo.png?v=7" />
-  <link rel="shortcut icon" href="./marken_logo.png?v=7" />
+  <link rel="icon" type="image/png" href="./marken_logo.png?v=8" />
+  <link rel="shortcut icon" href="./marken_logo.png?v=8" />
   <meta name="theme-color" content="#0d0d0f" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Marken Inventur" />
-  <link rel="apple-touch-icon" href="./marken_logo.png?v=7" />
+  <link rel="apple-touch-icon" href="./marken_logo.png?v=8" />
 
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
@@ -32,9 +32,11 @@
       --amber-hover: #b45309;
       --whatsapp: #22c55e;
       --whatsapp-hover: #16a34a;
+      --reset-red: #dc2626;
+      --reset-red-hover: #b91c1c;
       --val-zero: #ef4444;
-      --val-active: #facc15;
-      --col-title-color: #f59e0b;
+      --val-active: #22c55e;
+      --col-title-color: #ffffff;
     }
 
     * {
@@ -64,7 +66,6 @@
       border-radius: 6px;
     }
 
-    /* الشعار رقيق الارتفاع وممتد بعرض الجدول بالكامل */
     .logo-box {
       width: 100%;
       height: 86px;
@@ -88,7 +89,6 @@
       display: block;
     }
 
-    /* اليوم والتاريخ والساعة في الوسط مباشرة تحت الشعار */
     .center-datetime-bar {
       display: flex;
       align-items: center;
@@ -126,10 +126,9 @@
       padding: 0;
     }
 
-    .col-size { width: 17%; }
-    .col-cat  { width: 20.75%; }
+    .col-size { width: 17.5%; }
+    .col-cat  { width: 20.625%; }
 
-    /* صف الأسماء فوق العناوين */
     .name-row th,
     .name-row td {
       height: 36px;
@@ -180,11 +179,11 @@
     tbody tr:nth-child(odd)  { background: var(--panel); }
     tbody tr:nth-child(even) { background: var(--row-alt); }
 
-    /* لون موحد لجميع العناوين العمودية */
+    /* تكبير العناوين العمودية وتلوينها باللون الأبيض */
     .size-cell {
-      height: 74px;
+      height: 82px;
       font-weight: bold;
-      font-size: 19px;
+      font-size: 23px;
       line-height: 1.15;
       color: var(--col-title-color);
       background: #14171d;
@@ -193,16 +192,16 @@
 
     .size-sub {
       display: block;
-      font-size: 13px;
+      font-size: 15px;
       font-weight: bold;
       color: var(--col-title-color);
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .pallet-label-cell {
-      height: 64px;
+      height: 72px;
       font-weight: bold;
-      font-size: 14px;
+      font-size: 16px;
       line-height: 1.2;
       color: var(--col-title-color);
       background: #171b24;
@@ -211,12 +210,12 @@
 
     .data-cell, .pallet-data-cell {
       position: relative;
-      height: 74px;
+      height: 82px;
       padding: 4px 6px;
     }
 
     .pallet-data-cell {
-      height: 64px;
+      height: 72px;
     }
 
     .cell-stack {
@@ -228,9 +227,9 @@
     }
 
     .total-display {
-      height: 28px;
-      line-height: 28px;
-      font-size: 17px;
+      height: 30px;
+      line-height: 30px;
+      font-size: 18px;
       font-weight: bold;
       background: rgba(255, 255, 255, 0.04);
       border-radius: 3px;
@@ -249,13 +248,13 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      height: 30px;
+      height: 31px;
     }
 
     .qty-input {
       flex: 1;
       min-width: 0;
-      height: 30px;
+      height: 31px;
       background: #0b0d10;
       color: #ffffff;
       border: 1px solid #3b4252;
@@ -280,7 +279,7 @@
 
     .plus-btn {
       width: 34px;
-      height: 30px;
+      height: 31px;
       border: none;
       border-radius: 3px;
       background: var(--green);
@@ -302,35 +301,48 @@
       transform: scale(0.95);
     }
 
+    /* تكبير خانة الأزرار الثلاثة عند الضغط المطوّل */
     .cell-menu {
-      position: absolute;
-      inset: 2px;
-      background: #101318;
-      border: 1.5px solid #f59e0b;
-      border-radius: 4px;
-      z-index: 25;
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(92vw, 340px);
+      min-height: 195px;
+      background: #12161f;
+      border: 2px solid #f59e0b;
+      border-radius: 10px;
+      z-index: 100;
       display: none;
       flex-direction: column;
       justify-content: center;
-      gap: 3px;
-      padding: 3px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.75);
+      gap: 9px;
+      padding: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.88);
     }
 
     .cell-menu.open {
       display: flex;
     }
 
+    .cell-menu-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: #fbbf24;
+      text-align: center;
+      margin-bottom: 2px;
+    }
+
     .cell-menu-btn {
-      flex: 1;
+      height: 44px;
       border: none;
-      border-radius: 3px;
-      font-size: 10.5px;
+      border-radius: 6px;
+      font-size: 14px;
       font-weight: bold;
       color: #ffffff;
       cursor: pointer;
-      padding: 2px 4px;
-      line-height: 1.15;
+      padding: 6px 10px;
+      line-height: 1.2;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -384,11 +396,11 @@
     .btn-shot     { background: var(--amber); }
     .btn-shot:hover { background: var(--amber-hover); }
 
+    .btn-reset    { background: var(--reset-red); color: #ffffff; }
+    .btn-reset:hover { background: var(--reset-red-hover); }
+
     .btn-whatsapp { background: var(--whatsapp); color: #081b10; }
     .btn-whatsapp:hover { background: var(--whatsapp-hover); color: #fff; }
-
-    .btn-reset    { background: #374151; }
-    .btn-reset:hover { background: #4b5563; }
 
     .main-btn:active {
       transform: scale(0.98);
@@ -406,6 +418,76 @@
       flex-wrap: wrap;
     }
 
+    /* نافذة تأكيد المسح الكلي بدون إظهار الرابط */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .confirm-box {
+      width: min(92vw, 360px);
+      background: #151922;
+      border: 2px solid #ef4444;
+      border-radius: 10px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.9);
+    }
+
+    .confirm-title {
+      font-size: 17px;
+      font-weight: bold;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .confirm-desc {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .confirm-btn {
+      height: 42px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .confirm-yes {
+      background: #dc2626;
+    }
+    .confirm-yes:hover {
+      background: #b91c1c;
+    }
+
+    .confirm-no {
+      background: #374151;
+    }
+    .confirm-no:hover {
+      background: #4b5563;
+    }
+
     @media (max-width: 640px) {
       body { padding: 5px; }
       .capture-area { padding: 4px; }
@@ -415,16 +497,17 @@
       .name-header-cell { font-size: 11px; }
       .col-name-input { height: 26px; font-size: 10.5px; padding: 0 3px; }
       thead th.cat-head { font-size: 10.5px; height: 29px; }
-      .size-cell, .data-cell { height: 70px; }
-      .pallet-label-cell, .pallet-data-cell { height: 60px; }
-      .size-cell { font-size: 15px; }
-      .size-sub { font-size: 11px; }
-      .pallet-label-cell { font-size: 11.5px; }
-      .total-display { font-size: 15px; height: 26px; line-height: 26px; }
-      .input-row { height: 27px; gap: 3px; }
-      .qty-input { height: 27px; font-size: 11.5px; }
-      .plus-btn { width: 26px; height: 27px; font-size: 15px; }
-      .cell-menu-btn { font-size: 9.5px; }
+      .size-cell, .data-cell { height: 74px; }
+      .pallet-label-cell, .pallet-data-cell { height: 64px; }
+      .size-cell { font-size: 18px; }
+      .size-sub { font-size: 12px; }
+      .pallet-label-cell { font-size: 13px; }
+      .total-display { font-size: 16px; height: 27px; line-height: 27px; }
+      .input-row { height: 28px; gap: 3px; }
+      .qty-input { height: 28px; font-size: 11.5px; }
+      .plus-btn { width: 26px; height: 28px; font-size: 15px; }
+      .cell-menu { width: min(92vw, 310px); min-height: 185px; }
+      .cell-menu-btn { font-size: 13px; height: 42px; }
       .controls-bar { grid-template-columns: repeat(3, 1fr); gap: 6px; }
       .main-btn { font-size: 11px; height: 40px; padding: 0 4px; }
     }
@@ -434,7 +517,7 @@
   <div class="app-wrap">
     <div id="captureArea" class="capture-area">
       <div class="logo-box">
-        <img id="brandLogo" src="./marken_logo.png?v=7" alt="Marken Logo" />
+        <img id="brandLogo" src="./marken_logo.png?v=8" alt="Marken Logo" />
       </div>
 
       <div class="center-datetime-bar">
@@ -464,13 +547,25 @@
 
     <div class="controls-bar">
       <button type="button" id="shotBtn" class="main-btn btn-shot">Bild speichern</button>
-      <button type="button" id="whatsappBtn" class="main-btn btn-whatsapp">WhatsApp</button>
       <button type="button" id="resetBtn" class="main-btn btn-reset">RESET</button>
+      <button type="button" id="whatsappBtn" class="main-btn btn-whatsapp">WhatsApp</button>
     </div>
 
     <div class="status-line">
       <span id="statusText">Bereit</span>
       <span id="grandTotalSummary">Gesamt: 0</span>
+    </div>
+  </div>
+
+  <!-- خانة تأكيد المسح الكلي -->
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="confirm-box">
+      <div class="confirm-title">RESET bestätigen</div>
+      <div class="confirm-desc">Alle eingegebenen Werte und Namen wirklich löschen?</div>
+      <div class="confirm-actions">
+        <button type="button" id="confirmResetYes" class="confirm-btn confirm-yes">Ja, löschen</button>
+        <button type="button" id="confirmResetNo" class="confirm-btn confirm-no">Abbrechen</button>
+      </div>
     </div>
   </div>
 
@@ -493,8 +588,8 @@
       { key: "s22",   label: "T'cs-S22" }
     ];
 
-    const STORAGE_KEY = "marken_inventur_state_v5";
-    const COL_NAMES_KEY = "marken_inventur_col_names_v1";
+    const STORAGE_KEY = "marken_inventur_state_v6";
+    const COL_NAMES_KEY = "marken_inventur_col_names_v2";
 
     function createEmptyData() {
       const data = {
@@ -526,6 +621,7 @@
     const statusText = document.getElementById("statusText");
     const grandTotalSummary = document.getElementById("grandTotalSummary");
     const liveDateTime = document.getElementById("liveDateTime");
+    const resetModal = document.getElementById("resetModal");
 
     function getColNameInputs() {
       return CATEGORIES.map(cat => ({
@@ -771,6 +867,10 @@
       menuDiv.className = "cell-menu";
       menuDiv.id = `menu-${cellKey}`;
 
+      const titleDiv = document.createElement("div");
+      titleDiv.className = "cell-menu-title";
+      titleDiv.textContent = labelText;
+
       const undoBtn = document.createElement("button");
       undoBtn.type = "button";
       undoBtn.className = "cell-menu-btn menu-undo";
@@ -798,6 +898,7 @@
         closeAllCellMenus();
       });
 
+      menuDiv.appendChild(titleDiv);
       menuDiv.appendChild(undoBtn);
       menuDiv.appendChild(zeroBtn);
       menuDiv.appendChild(cancelBtn);
@@ -861,11 +962,17 @@
       statusText.textContent = `+${addVal} (${labelText}) -> ${targetObj[catKey]}`;
     }
 
-    function resetAll() {
-      const ok = confirm("Alle Werte und Namen wirklich auf 0 zurücksetzen?");
-      if (!ok) return;
-
+    function openResetConfirm() {
       closeAllCellMenus();
+      resetModal.classList.add("open");
+    }
+
+    function closeResetConfirm() {
+      resetModal.classList.remove("open");
+    }
+
+    function executeResetAll() {
+      closeResetConfirm();
       stateData = createEmptyData();
       getColNameInputs().forEach(({ el }) => {
         if (el) el.value = "";
@@ -963,8 +1070,16 @@
     }
 
     document.getElementById("shotBtn").addEventListener("click", saveScreenshot);
+    document.getElementById("resetBtn").addEventListener("click", openResetConfirm);
+    document.getElementById("confirmResetYes").addEventListener("click", executeResetAll);
+    document.getElementById("confirmResetNo").addEventListener("click", closeResetConfirm);
     document.getElementById("whatsappBtn").addEventListener("click", sendToWhatsApp);
-    document.getElementById("resetBtn").addEventListener("click", resetAll);
+
+    resetModal.addEventListener("click", (e) => {
+      if (e.target === resetModal) {
+        closeResetConfirm();
+      }
+    });
 
     document.addEventListener("click", (e) => {
       if (activeMenuId && !e.target.closest(".cell-menu")) {
