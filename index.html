@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Marken Inventur</title>
+  <title>Lagerbestand</title>
 
   <!-- PWA Settings & Icons -->
   <link rel="manifest" href="./manifest.json" />
@@ -13,7 +13,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Marken Inventur" />
+  <meta name="apple-mobile-web-app-title" content="Lagerbestand" />
   <link rel="apple-touch-icon" href="./marken_logo.png?v=9" />
 
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -533,7 +533,7 @@
   <div class="app-wrap">
     <div id="captureArea" class="capture-area">
       <div class="logo-box">
-        <img id="brandLogo" src="./marken_logo.png?v=9" alt="Marken Logo" />
+        <img id="brandLogo" src="./marken_logo.png?v=9" alt="Lagerbestand Logo" />
       </div>
 
       <div class="center-datetime-bar">
@@ -1068,7 +1068,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `Marken_Inventur_${yyyy}-${mm}-${dd}_${hh}-${min}.png`;
+        a.download = `Lagerbestand_${yyyy}-${mm}-${dd}_${hh}-${min}.png`;
         document.body.appendChild(a);
         a.click();
         a.remove();
